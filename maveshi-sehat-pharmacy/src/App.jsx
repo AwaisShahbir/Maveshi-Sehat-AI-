@@ -147,20 +147,28 @@ export default function App() {
         />
       )}
       
-      {currentView === 'dashboard' && pharmacy && (
-        <>
-          <Dashboard 
-            pharmacy={pharmacy} 
-            onLogout={() => handleLogout()} 
-          />
-          {showInactivityWarning && (
-            <InactivityModal
-              remainingSeconds={remainingSeconds}
-              onKeepAlive={handleKeepAlive}
-              onLogout={() => handleLogout('You logged out of your session.')}
+      {currentView === 'dashboard' && (
+        pharmacy ? (
+          <>
+            <Dashboard 
+              pharmacy={pharmacy} 
+              onLogout={() => handleLogout()} 
             />
-          )}
-        </>
+            {showInactivityWarning && (
+              <InactivityModal
+                remainingSeconds={remainingSeconds}
+                onKeepAlive={handleKeepAlive}
+                onLogout={() => handleLogout('You logged out of your session.')}
+              />
+            )}
+          </>
+        ) : (
+          <Login 
+            onLoginSuccess={handleLoginSuccess} 
+            onViewChange={setCurrentView} 
+            sessionMessage={sessionMessage || 'Please log in to your pharmacy account.'}
+          />
+        )
       )}
     </div>
   );

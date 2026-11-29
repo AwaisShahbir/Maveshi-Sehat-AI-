@@ -497,10 +497,14 @@ export const markNotificationAsRead = async (id) => {
 };
 
 export const markAllNotificationsAsRead = async (userId) => {
+  if (!userId) return false;
   try {
-    const res = await fetch(`${BASE_URL}/api/notifications/read-all`, {
+    const res = await fetch(`${BASE_URL}/api/notifications/read-all?userId=${encodeURIComponent(userId)}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'x-user-id': String(userId)
+      },
       body: JSON.stringify({ userId })
     });
     return res.ok;
@@ -520,15 +524,55 @@ export const deleteNotification = async (id) => {
   }
 };
 
-export const clearAllNotifications = async (userId) => {
+export const clearAllNotifications = async (userId, notifList = []) => {
+  if (!userId) return false;
   try {
-    const res = await fetch(`${BASE_URL}/api/notifications/clear-all`, {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId })
-    });
-    return res.ok;
+    let success = false;
+
+    // 1. Try POST to /api/notifications/clear-all
+    try {
+      const resPost = await fetch(`${BASE_URL}/api/notifications/clear-all?userId=${encodeURIComponent(userId)}`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-user-id': String(userId)
+        },
+        body: JSON.stringify({ userId })
+      });
+      if (resPost.ok) success = true;
+    } catch (e) {}
+
+    // 2. Try DELETE to /api/notifications/clear-all
+    if (!success) {
+      try {
+        const resDel = await fetch(`${BASE_URL}/api/notifications/clear-all?userId=${encodeURIComponent(userId)}`, {
+          method: 'DELETE',
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-user-id': String(userId)
+          },
+          body: JSON.stringify({ userId })
+        });
+        if (resDel.ok) success = true;
+      } catch (e) {}
+    }
+
+    // 3. Robust Fail-Safe: If batch endpoint failed, delete each notification individually by ID
+    if (!success && Array.isArray(notifList) && notifList.length > 0) {
+      await Promise.all(
+        notifList.map(item => item?.id ? deleteNotification(item.id) : Promise.resolve())
+      );
+      success = true;
+    }
+
+    return success;
   } catch (e) {
+    if (Array.isArray(notifList) && notifList.length > 0) {
+      try {
+        await Promise.all(notifList.map(item => item?.id ? deleteNotification(item.id) : Promise.resolve()));
+        return true;
+      } catch (err) {}
+    }
     return false;
   }
 };

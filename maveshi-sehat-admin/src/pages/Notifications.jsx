@@ -66,6 +66,12 @@ export default function Notifications() {
 
   useEffect(() => {
     fetchNotificationsData();
+    // Auto-read all notifications on page open
+    fetch(`${API_BASE_URL}/api/admin/notifications/mark-read`, { method: 'PUT' })
+      .then(() => {
+        window.dispatchEvent(new Event('adminNotificationsRead'));
+      })
+      .catch(() => {});
   }, []);
 
   const handleSendAnnouncement = async (e) => {

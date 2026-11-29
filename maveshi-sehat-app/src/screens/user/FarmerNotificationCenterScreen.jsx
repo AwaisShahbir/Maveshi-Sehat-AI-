@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -40,6 +40,7 @@ export default function FarmerNotificationCenterScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState('All');
+  const clearedTimestampRef = useRef(0);
 
   const loadData = useCallback(async () => {
     if (!userId) {
@@ -57,8 +58,19 @@ export default function FarmerNotificationCenterScreen({ navigation }) {
       );
 
       const result = await fetchNotifications(userId, typeFilter);
-      setNotifications(result.notifications || []);
-      setUnreadCount(result.unreadCount || 0);
+      const raw = result.notifications || [];
+      const fetched = raw.filter(n => {
+        if (!clearedTimestampRef.current) return true;
+        const createdMs = new Date(n.created_at).getTime();
+        return createdMs > clearedTimestampRef.current;
+      });
+      setNotifications(fetched);
+      setUnreadCount(0);
+
+      // Auto mark as read on open if any were unread
+      if (result.unreadCount > 0 || fetched.some(n => !n.is_read)) {
+        markAllNotificationsAsRead(userId).catch(() => {});
+      }
     } catch (e) {
       console.warn('Error loading notifications:', e);
     } finally {
@@ -159,18 +171,21 @@ export default function FarmerNotificationCenterScreen({ navigation }) {
   };
 
   const handleClearAll = () => {
+    if (notifications.length === 0) return;
     Alert.alert(
       t('Clear All Notifications'),
       t('Are you sure you want to remove all notifications?'),
       [
         { text: t('Cancel'), style: 'cancel' },
         {
-          text: t('Clear'),
+          text: t('Clear All'),
           style: 'destructive',
           onPress: async () => {
-            await clearAllNotifications(userId);
+            const listToClear = [...notifications];
+            clearedTimestampRef.current = Date.now();
             setNotifications([]);
             setUnreadCount(0);
+            await clearAllNotifications(userId, listToClear);
           }
         }
       ]

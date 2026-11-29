@@ -539,6 +539,17 @@ module.exports = (pool, io) => {
     }
   });
 
+  // Mark all admin notifications as read
+  router.put('/api/admin/notifications/mark-read', async (req, res) => {
+    try {
+      await pool.query('UPDATE admin_notifications SET read = true WHERE read = false');
+      res.json({ success: true, message: 'All admin notifications marked as read' });
+    } catch (err) {
+      console.error('Error marking admin notifications as read:', err.message);
+      res.status(500).json({ error: 'Failed to mark notifications as read' });
+    }
+  });
+
   // Admin Announcements
   router.post('/api/admin/announcements', async (req, res) => {
     try {

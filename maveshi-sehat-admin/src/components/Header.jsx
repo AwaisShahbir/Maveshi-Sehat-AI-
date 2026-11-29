@@ -23,9 +23,22 @@ export default function Header({ adminUser, onToggleSidebar }) {
     const handleAvatarUpdate = () => {
       setAvatar(localStorage.getItem('adminAvatar') || '');
     };
+    const handleReadEvent = () => setUnreadCount(0);
+
     window.addEventListener('adminAvatarUpdated', handleAvatarUpdate);
-    return () => window.removeEventListener('adminAvatarUpdated', handleAvatarUpdate);
+    window.addEventListener('adminNotificationsRead', handleReadEvent);
+    return () => {
+      window.removeEventListener('adminAvatarUpdated', handleAvatarUpdate);
+      window.removeEventListener('adminNotificationsRead', handleReadEvent);
+    };
   }, []);
+
+  const handleBellClick = () => {
+    setUnreadCount(0);
+    fetch(`${API_BASE_URL}/api/admin/notifications/mark-read`, { method: 'PUT' }).catch(err => {
+      console.warn('Could not mark notifications read:', err);
+    });
+  };
 
   useEffect(() => {
     const fetchUnreadCount = async () => {
@@ -101,7 +114,7 @@ export default function Header({ adminUser, onToggleSidebar }) {
           />
         </div>
 
-        <Link to="/notifications" className="header-notification-btn" title="View notifications">
+        <Link to="/notifications" onClick={handleBellClick} className="header-notification-btn" title="View notifications">
           <Bell size={20} />
           {unreadCount > 0 && (
             <span className="notification-badge">{unreadCount}</span>

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Menu, X, LayoutDashboard, BarChart3, Pill, PlusCircle, Tags, AlertTriangle, 
   ShoppingBag, Clock, Truck, CheckCircle, User, Settings, LogOut, Bell, Store, ArrowUpRight,
-  TrendingUp, ShieldCheck, PackageCheck, FileText, Calendar, CreditCard
+  TrendingUp, ShieldCheck, PackageCheck, FileText, Calendar, CreditCard, Trash2, Check
 } from 'lucide-react';
 import Medicines from './Medicines';
 import Orders from './Orders';
@@ -12,10 +12,11 @@ import Analytics from './Analytics';
 import AddMedicine from './AddMedicine';
 import StockAlerts from './StockAlerts';
 import SettingsPage from './Settings';
+import PharmacyNotifications from '../components/PharmacyNotifications';
 import logoImg from '../assets/logo.png';
 import '../styles/Dashboard.css';
 
-export default function Dashboard({ pharmacy, onLogout }) {
+export default function Dashboard({ pharmacy = {}, onLogout }) {
   const [currentView, setCurrentView] = useState('dashboard'); 
   const [settingsSubTab, setSettingsSubTab] = useState('profile');
   const [editMedId, setEditMedId] = useState(null);
@@ -42,10 +43,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
   const [orderFilter, setOrderFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [showAddMedModal, setShowAddMedModal] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [showNotifications, setShowNotifications] = useState(false);
-
-  
   const [announcements, setAnnouncements] = useState([]);
 
   const fetchDashboardData = async () => {
@@ -78,57 +75,7 @@ export default function Dashboard({ pharmacy, onLogout }) {
 
   useEffect(() => {
     fetchDashboardData();
-  }, [pharmacy.id, currentView]);
-
-  useEffect(() => {
-    const list = [];
-
-    if (stats.isLocked) {
-      list.push({
-        id: 'lock_alert',
-        text: `🚨 CRITICAL: Store & Stock Blocked! Unpaid commission (Rs. ${(stats.commissionDue || 0).toFixed(0)}) exceeded Rs. 2,000 limit. Settle at least Rs. 1,000.`,
-        time: 'Immediate',
-        unread: true
-      });
-    }
-
-    announcements.forEach(ann => {
-      list.push({
-        id: `ann_${ann.id}`,
-        text: `📢 ${ann.title}: ${ann.message_en}`,
-        time: new Date(ann.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        unread: true
-      });
-    });
-
-    recentOrders.forEach(order => {
-      if (order.status.toLowerCase() === 'pending') {
-        list.push({
-          id: notifId++,
-          text: `New order ${order.id} received`,
-          time: 'New',
-          unread: true
-        });
-      }
-    });
-    stockAlertsList.forEach(med => {
-      list.push({
-        id: notifId++,
-        text: `Stock warning: ${med.name} is low (${med.stock} left)`,
-        time: 'Low Stock',
-        unread: true
-      });
-    });
-    if (list.length === 0) {
-      list.push({
-        id: 1,
-        text: 'All stocks are healthy and orders updated.',
-        time: 'Just now',
-        unread: false
-      });
-    }
-    setNotifications(list);
-  }, [recentOrders, stockAlertsList, announcements]);
+  }, [pharmacy?.id, currentView]);
 
   const handleOrderAction = async (orderId, newStatus) => {
     try {
@@ -431,35 +378,25 @@ export default function Dashboard({ pharmacy, onLogout }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            
-            <div className="relative">
-              <button 
-                className="w-10 h-10 rounded-full bg-white border border-slate-200 text-slate-900 flex items-center justify-center cursor-pointer relative hover:bg-slate-50 transition-colors" 
-                onClick={() => setShowNotifications(!showNotifications)}
-              >
-                <Bell size={18} />
-                {notifications.some(n => n.unread) && <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-red-500" />}
-              </button>
-              
-              {showNotifications && (
-                <div className="absolute top-12 right-0 w-[300px] bg-white border border-slate-200 rounded-xl shadow-lg z-50 p-4">
-                  <h4 className="text-sm font-bold text-slate-900 mb-3 border-b border-slate-200 pb-2">Notifications</h4>
-                  {notifications.map(n => (
-                    <div key={n.id} className="py-2 border-b border-slate-100 last:border-b-0">
-                      <p className="text-xs text-slate-800">{n.text}</p>
-                      <span className="text-[10px] text-slate-400">{n.time}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <PharmacyNotifications
+              recentOrders={recentOrders}
+              stockAlertsList={stockAlertsList}
+              announcements={announcements}
+              isLocked={stats.isLocked}
+              commissionDue={stats.commissionDue}
+              onNavigate={(view, subTab) => {
+                if (subTab) setSettingsSubTab(subTab);
+                setCurrentView(view);
+                setSidebarOpen(false);
+              }}
+            />
 
             <div 
               className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full cursor-pointer hover:bg-slate-50 transition-colors" 
               onClick={() => { setCurrentView('profile'); setSidebarOpen(false); }}
             >
               <Store size={16} className="text-[#3da860]" />
-              <span className="text-xs font-bold text-slate-900">{pharmacy.name}</span>
+              <span className="text-xs font-bold text-slate-900">{pharmacy?.name || 'Pharmacy'}</span>
             </div>
           </div>
         </header>

@@ -11,7 +11,7 @@ import { useTheme } from '../../utils/themeContext';
 import fonts from '../../styles/fonts';
 import { getStyles } from '../../styles/DashboardScreenStyles';
 import io from 'socket.io-client';
-import { fetchUnreadCount, displayLocalNotification } from '../../services/notificationService';
+import { fetchUnreadCount, markAllNotificationsAsRead, displayLocalNotification } from '../../services/notificationService';
 
 export default function DashboardScreen() {
   const navigation = useNavigation();
@@ -159,6 +159,14 @@ export default function DashboardScreen() {
     Alert.alert('Coming Soon', 'Stay tuned for it!');
   };
 
+  const handleOpenNotifications = () => {
+    setNotificationsCount(0);
+    if (userId) {
+      markAllNotificationsAsRead(userId).catch(() => {});
+    }
+    navigation.navigate('Notifications');
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor={isDark ? '#0B1120' : '#059669'} />
@@ -181,7 +189,7 @@ export default function DashboardScreen() {
               <Text style={styles.greeting}>{t('Assalam-o-Alaikum')}</Text>
               <Text style={styles.userName}>{userName}</Text>
             </View>
-            <TouchableOpacity style={styles.notificationBtn} onPress={() => navigation.navigate('Notifications')}>
+            <TouchableOpacity style={styles.notificationBtn} onPress={handleOpenNotifications}>
               <Feather name="bell" size={24} color="#FFF" />
               {notificationsCount > 0 && (
                 <View style={styles.badge}>

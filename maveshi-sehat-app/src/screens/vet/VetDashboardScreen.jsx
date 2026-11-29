@@ -22,7 +22,7 @@ import { t, useTranslation } from '../../utils/translate';
 import { useTheme } from '../../utils/themeContext';
 import { getStyles } from '../../styles/VetDashboardScreenStyles';
 import io from 'socket.io-client';
-import { fetchUnreadCount, displayLocalNotification } from '../../services/notificationService';
+import { fetchUnreadCount, markAllNotificationsAsRead, displayLocalNotification } from '../../services/notificationService';
 
 export default function VetDashboardScreen() {
   const { colors, isDark } = useTheme();
@@ -134,6 +134,14 @@ export default function VetDashboardScreen() {
     Alert.alert('Coming Soon', 'Stay tuned for it!');
   };
 
+  const handleOpenNotifications = () => {
+    setUnreadNotifsCount(0);
+    if (userId) {
+      markAllNotificationsAsRead(userId).catch(() => {});
+    }
+    navigation.navigate('VetNotificationCenter');
+  };
+
   const renderCaseCard = (item) => {
     const timeText = new Date(item.created_at).toLocaleDateString(undefined, {
       month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
@@ -217,7 +225,7 @@ export default function VetDashboardScreen() {
             <View style={styles.headerRight}>
               <TouchableOpacity 
                 style={styles.notificationBtn} 
-                onPress={() => navigation.navigate('VetNotificationCenter')}
+                onPress={handleOpenNotifications}
                 hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
               >
                 <Feather name="bell" size={20} color="#FFF" />

@@ -128,10 +128,37 @@ module.exports = (pool, io) => {
     }
   });
 
-  // 5. Delete a specific notification
+  // 5. Clear all notifications for a user (defined BEFORE /:id route so 'clear-all' is not captured as an id)
+  const clearAllHandler = async (req, res) => {
+    try {
+      const userId = req.body?.userId || req.query.userId || req.headers['x-user-id'];
+      if (!userId) {
+        return res.status(400).json({ success: false, error: 'userId is required' });
+      }
+
+      await pool.query('DELETE FROM user_notifications WHERE user_id = $1', [userId]);
+
+      if (io) {
+        io.to(`user_${userId}`).emit('notification_unread_count', { count: 0 });
+      }
+
+      res.json({ success: true, message: 'All notifications cleared' });
+    } catch (err) {
+      console.error('Error clearing notifications:', err.message);
+      res.status(500).json({ success: false, error: 'Failed to clear notifications' });
+    }
+  };
+  router.delete('/api/notifications/clear-all', clearAllHandler);
+  router.post('/api/notifications/clear-all', clearAllHandler);
+
+  // 6. Delete a specific notification
   router.delete('/api/notifications/:id', async (req, res) => {
     try {
       const { id } = req.params;
+      if (isNaN(id)) {
+        return res.status(400).json({ success: false, error: 'Invalid notification id' });
+      }
+
       const delRes = await pool.query(
         'DELETE FROM user_notifications WHERE id = $1 RETURNING user_id',
         [id]
@@ -151,27 +178,6 @@ module.exports = (pool, io) => {
     } catch (err) {
       console.error('Error deleting notification:', err.message);
       res.status(500).json({ success: false, error: 'Failed to delete notification' });
-    }
-  });
-
-  // 6. Clear all notifications for a user
-  router.delete('/api/notifications/clear-all', async (req, res) => {
-    try {
-      const userId = req.body.userId || req.query.userId || req.headers['x-user-id'];
-      if (!userId) {
-        return res.status(400).json({ success: false, error: 'userId is required' });
-      }
-
-      await pool.query('DELETE FROM user_notifications WHERE user_id = $1', [userId]);
-
-      if (io) {
-        io.to(`user_${userId}`).emit('notification_unread_count', { count: 0 });
-      }
-
-      res.json({ success: true, message: 'All notifications cleared' });
-    } catch (err) {
-      console.error('Error clearing notifications:', err.message);
-      res.status(500).json({ success: false, error: 'Failed to clear notifications' });
     }
   });
 
