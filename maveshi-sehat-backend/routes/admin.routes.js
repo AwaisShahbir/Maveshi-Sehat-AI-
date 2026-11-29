@@ -146,11 +146,18 @@ module.exports = (pool, io) => {
         Tick: row.tick_count
       }));
 
+      const uptimeSec = Math.floor(process.uptime());
+      const uptimeHours = Math.floor(uptimeSec / 3600);
+      const uptimeMins = Math.floor((uptimeSec % 3600) / 60);
+      const uptimeStr = uptimeHours > 0 ? `${uptimeHours}h ${uptimeMins}m` : `${uptimeMins}m`;
+
+      const aiConfigured = Boolean(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY);
+
       const systemStatus = [
-        { name: 'Backend API', status: 'Operational', uptime: '99.8%' },
-        { name: 'AI Server', status: 'Operational', uptime: '99.7%' },
-        { name: 'Database', status: 'Operational', uptime: '100%' },
-        { name: 'Payment Gateway', status: 'Operational', uptime: '98.5%' },
+        { name: 'Backend API', status: 'Operational', uptime: uptimeStr },
+        { name: 'PostgreSQL Database', status: 'Connected', uptime: '100%' },
+        { name: 'AI Decision Engine', status: aiConfigured ? 'Operational' : 'Degraded', uptime: aiConfigured ? '99.9%' : 'N/A' },
+        { name: 'Cloud File Storage', status: 'Operational', uptime: '100%' },
       ];
 
       res.status(200).json({

@@ -435,50 +435,6 @@ export const getStyles = (colors = LIGHT_THEME, isDark = false) => {
       color: colors.textSecondary,
       marginBottom: 16,
     },
-    
-    sampleList: {
-      marginBottom: 20,
-    },
-    sampleItem: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.cardElevated,
-      padding: 12,
-      borderRadius: 18,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: colors.border,
-      minHeight: 64,
-    },
-    sampleImg: {
-      width: 60,
-      height: 60,
-      borderRadius: 14,
-      marginRight: 16,
-    },
-    sampleDetails: {
-      flex: 1,
-    },
-    sampleStatus: {
-      fontSize: 14,
-      fontWeight: '800',
-      color: colors.textPrimary,
-    },
-    sampleStatusUrdu: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      marginVertical: 2,
-    },
-    sampleBadge: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 6,
-    },
-    sampleBadgeText: {
-      fontSize: 10,
-      fontWeight: '800',
-    },
 
     bottomNavContainer: {
       position: 'absolute',

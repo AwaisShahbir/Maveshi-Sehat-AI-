@@ -115,15 +115,41 @@ export default function DiseaseAnalytics() {
     pct: Math.round((r.count / maxRangeCount) * 100)
   }));
 
-  const lsdRuns = records.filter(r => r.disease === 'LSD').length;
-  const fmdRuns = records.filter(r => r.disease === 'FMD').length;
-  const tickRuns = records.filter(r => r.disease === 'Tick').length;
-  const bcsRuns = records.filter(r => r.disease === 'BCS Normal' || r.disease === 'Healthy').length;
+  const calculateDiseaseMetrics = (diseaseFilter, modelName, label) => {
+    const matching = records.filter(diseaseFilter);
+    const runs = matching.length;
+    if (!runs) {
+      return {
+        model: modelName,
+        disease: label,
+        avgConfidence: 'N/A',
+        highConfRate: 'N/A',
+        lowRiskRate: 'N/A',
+        runs: 0
+      };
+    }
+    const sumConf = matching.reduce((acc, r) => acc + (parseFloat(r.confidence) || 0), 0);
+    const avgConf = (sumConf / runs).toFixed(1) + '%';
+    const highConfCount = matching.filter(r => (parseFloat(r.confidence) || 0) >= 70).length;
+    const highConfRate = Math.round((highConfCount / runs) * 100) + '%';
+    const lowRiskCount = matching.filter(r => r.risk_level === 'Low' || r.risk_level === 'Mild').length;
+    const lowRiskRate = Math.round((lowRiskCount / runs) * 100) + '%';
+
+    return {
+      model: modelName,
+      disease: label,
+      avgConfidence: avgConf,
+      highConfRate,
+      lowRiskRate,
+      runs
+    };
+  };
+
   const modelPerformance = [
-    { model: 'ResNet50 v1.2', disease: 'LSD', accuracy: '89.4%', precision: '91.2%', recall: '87.6%', runs: lsdRuns },
-    { model: 'ResNet50 v1.2', disease: 'FMD', accuracy: '86.7%', precision: '88.4%', recall: '85.1%', runs: fmdRuns },
-    { model: 'ResNet50 v1.2', disease: 'Tick', accuracy: '84.2%', precision: '85.9%', recall: '82.5%', runs: tickRuns },
-    { model: 'MobileNetV2 (Edge)', disease: 'Healthy / BCS', accuracy: '81.3%', precision: '83.1%', recall: '79.5%', runs: bcsRuns }
+    calculateDiseaseMetrics(r => r.disease === 'LSD', 'Roboflow / Vision Core', 'LSD'),
+    calculateDiseaseMetrics(r => r.disease === 'FMD', 'Roboflow / Vision Core', 'FMD'),
+    calculateDiseaseMetrics(r => r.disease === 'Tick' || r.disease === 'Lice' || r.disease === 'Mites', 'Roboflow / Vision Core', 'Tick / Parasites'),
+    calculateDiseaseMetrics(r => r.disease === 'Healthy' || r.disease === 'BCS Normal', 'Gemini Multimodal', 'Healthy / BCS')
   ];
 
   const handleExportReport = () => {
@@ -356,8 +382,8 @@ export default function DiseaseAnalytics() {
           <div className="card da-model-card">
             <div className="card-title-container">
               <div>
-                <h3 className="card-title">AI Model Architecture & Accuracy</h3>
-                <p className="card-subtitle">Computer vision diagnostic benchmarks</p>
+                <h3 className="card-title">AI Model Architecture & Confidence</h3>
+                <p className="card-subtitle">Empirical performance calculated from diagnostic scans</p>
               </div>
             </div>
             <div className="table-responsive">
@@ -365,11 +391,11 @@ export default function DiseaseAnalytics() {
                 <thead>
                   <tr>
                     <th>Model</th>
-                    <th>Disease</th>
-                    <th>Accuracy</th>
-                    <th>Precision</th>
-                    <th>Recall</th>
-                    <th>Total Runs</th>
+                    <th>Disease Category</th>
+                    <th>Avg Confidence</th>
+                    <th>High Confidence (≥70%)</th>
+                    <th>Low/Mild Risk Ratio</th>
+                    <th>Total Scans</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -377,9 +403,9 @@ export default function DiseaseAnalytics() {
                     <tr key={idx}>
                       <td className="da-progress-label">{item.model}</td>
                       <td className="da-model-disease">{item.disease}</td>
-                      <td>{item.accuracy}</td>
-                      <td>{item.precision}</td>
-                      <td>{item.recall}</td>
+                      <td>{item.avgConfidence}</td>
+                      <td>{item.highConfRate}</td>
+                      <td>{item.lowRiskRate}</td>
                       <td>
                         <span className="badge da-model-runs-badge">
                           {item.runs}

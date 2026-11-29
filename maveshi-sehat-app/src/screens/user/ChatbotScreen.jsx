@@ -243,7 +243,7 @@ export default function ChatbotScreen() {
     return () => {
       // Stop any ongoing audio on unmount
       if (AudioModule && AudioModule.stopSound) {
-        AudioModule.stopSound().catch(() => {});
+        AudioModule.stopSound().catch(() => { });
       }
     };
   }, [isUrdu]);
@@ -313,7 +313,7 @@ export default function ChatbotScreen() {
         if (AudioModule && AudioModule.stopSound) {
           await AudioModule.stopSound();
         }
-      } catch (e) {}
+      } catch (e) { }
       setPlayingMsgId(null);
       return;
     }
@@ -878,8 +878,8 @@ export default function ChatbotScreen() {
                   {loadingAudioId === item.id
                     ? (t('Loading...'))
                     : playingMsgId === item.id
-                    ? (t('Stop'))
-                    : (t('Listen'))}
+                      ? (t('Stop'))
+                      : (t('Listen'))}
                 </Text>
               </TouchableOpacity>
             )}
@@ -929,8 +929,8 @@ export default function ChatbotScreen() {
               {!serviceStatus.enabled
                 ? (t('Maintenance Mode'))
                 : isVet
-                ? (t('Clinical Decision Support • Online'))
-                : (t('Livestock Health AI • Online'))}
+                  ? (t('Clinical Decision Support • Online'))
+                  : (t('Livestock Health AI • Online'))}
             </Text>
           </View>
         </View>
@@ -1082,8 +1082,8 @@ export default function ChatbotScreen() {
                 !serviceStatus.enabled
                   ? (t('Service temporarily paused by admin...'))
                   : isVet
-                  ? (t('Ask clinical reference, dosage, diagnosis...'))
-                  : (t('Ask Sehat Assistant a question...'))
+                    ? (t('Ask clinical reference, dosage, diagnosis...'))
+                    : (t('Ask Sehat Assistant a question...'))
               }
               placeholderTextColor={colors.inputPlaceholder}
               value={inputText}
