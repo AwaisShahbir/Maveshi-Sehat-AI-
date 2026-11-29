@@ -3,6 +3,8 @@ import { View, Text, Image, StatusBar } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import styles from '../../styles/SplashScreenStyles';
+import { getActiveSession } from '../../utils/sessionStore';
+import { updateProfile } from '../../utils/profileStore';
 
 const logoImg = require('../../../assets/images/maveshi_sehat_logo.png');
 
@@ -10,11 +12,36 @@ export default function SplashScreen() {
   const navigation = useNavigation();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigation.replace('Welcome');
-    }, 2500);
+    let isMounted = true;
 
-    return () => clearTimeout(timer);
+    const checkSessionAndNavigate = async () => {
+      const minDisplayTime = new Promise(resolve => setTimeout(resolve, 2000));
+      const sessionPromise = getActiveSession();
+
+      const [, session] = await Promise.all([minDisplayTime, sessionPromise]);
+
+      if (!isMounted) return;
+
+      if (session && session.userId) {
+        // Hydrate profile store with active user session
+        updateProfile(session);
+
+        const isVet = session.role === 'vet' || session.role === 'veterinarian';
+        if (isVet) {
+          navigation.replace('VetDashboard');
+        } else {
+          navigation.replace('Dashboard');
+        }
+      } else {
+        navigation.replace('Welcome');
+      }
+    };
+
+    checkSessionAndNavigate();
+
+    return () => {
+      isMounted = false;
+    };
   }, [navigation]);
 
   return (

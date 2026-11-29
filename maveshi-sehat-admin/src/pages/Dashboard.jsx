@@ -389,53 +389,6 @@ export default function Dashboard() {
               </ResponsiveContainer>
             </div>
           </div>
-
-          {/* Top Demanded Medicines */}
-          <div className="card top-meds-card">
-            <div className="card-title-container">
-              <div>
-                <h3 className="card-title">Top Demanded Livestock Medicines</h3>
-                <p className="card-subtitle">Most frequently purchased pharmaceutical products across pharmacies</p>
-              </div>
-              <Pill className="text-muted" size={20} />
-            </div>
-            <div className="table-responsive">
-              <table className="custom-table top-meds-table">
-                <thead>
-                  <tr>
-                    <th>Medicine Name</th>
-                    <th>Manufacturer</th>
-                    <th>Dosage Form</th>
-                    <th>Orders</th>
-                    <th>Units Sold</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(stats?.topMedicines || []).length === 0 ? (
-                    <tr>
-                      <td colSpan="5" className="table-empty-row">
-                        No medicine orders recorded yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    (stats?.topMedicines || []).map((med, idx) => (
-                      <tr key={idx}>
-                        <td className="dashboard-med-name-primary">{med.name}</td>
-                        <td>{med.manufacturer || 'General'}</td>
-                        <td>
-                          <span className="badge-risk blue">
-                            {med.dosage_form || 'Injectable'}
-                          </span>
-                        </td>
-                        <td>{med.order_count || 1} orders</td>
-                        <td className="dashboard-units-bold">{med.units_sold || 1} units</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
 
         <div className="card pending-actions-card">

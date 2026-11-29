@@ -3,7 +3,8 @@ import { View, Text, SafeAreaView, TouchableOpacity, ScrollView, StatusBar, Swit
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { getProfile, updateProfile, subscribeProfile } from '../../utils/profileStore';
+import { getProfile, updateProfile, resetProfile, subscribeProfile } from '../../utils/profileStore';
+import { clearSession } from '../../utils/sessionStore';
 import { clearSessionAiMessages } from '../../utils/aiChatSessionStore';
 import { t } from '../../utils/translate';
 import { useTheme } from '../../utils/themeContext';
@@ -397,8 +398,23 @@ export default function VetProfileScreen() {
           </View>
 
           <TouchableOpacity style={styles.logoutBtn} onPress={() => {
-            clearSessionAiMessages();
-            navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+            Alert.alert(
+              t('Log Out') || 'Log Out',
+              t('Are you sure you want to log out?') || 'Are you sure you want to log out?',
+              [
+                { text: t('Cancel') || 'Cancel', style: 'cancel' },
+                {
+                  text: t('Log Out') || 'Log Out',
+                  style: 'destructive',
+                  onPress: async () => {
+                    await clearSession();
+                    resetProfile();
+                    clearSessionAiMessages();
+                    navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+                  }
+                }
+              ]
+            );
           }}>
             <Feather name="log-out" size={20} color="#FF3B30" style={{ marginRight: 8 }} />
             <Text style={styles.logoutText}>{t('Logout')}</Text>

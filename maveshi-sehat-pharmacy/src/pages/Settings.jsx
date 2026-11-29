@@ -1,5 +1,6 @@
 import { API_BASE_URL } from '../config';
 import React, { useState, useEffect, useRef } from 'react';
+import { updatePharmacySessionProfile } from '../utils/sessionManager';
 import { 
   User, Lock, Bell, Store, CheckCircle2, AlertCircle, 
   Eye, EyeOff, ShieldCheck, CreditCard, RefreshCw, Upload, DollarSign, AlertTriangle, ArrowRight
@@ -189,15 +190,7 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
       }
 
       // Update session storage so header updates if name changed
-      const savedSession = localStorage.getItem('maveshi_sehat_pharmacy_session');
-      if (savedSession) {
-        try {
-          const parsed = JSON.parse(savedSession);
-          parsed.name = name;
-          parsed.phone = phone;
-          localStorage.setItem('maveshi_sehat_pharmacy_session', JSON.stringify(parsed));
-        } catch {}
-      }
+      updatePharmacySessionProfile({ name, phone });
 
       setFeedback({ type: 'success', message: 'Pharmacy profile saved successfully.' });
     } catch (err) {

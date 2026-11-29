@@ -4,7 +4,7 @@ import { ShieldAlert, CheckCircle, Clock, Heart, TrendingUp, KeyRound, Mail, Log
 import logoImg from '../assets/logo_circular.png';
 import '../styles/Login.css';
 
-export default function Login({ onLoginSuccess, onViewChange }) {
+export default function Login({ onLoginSuccess, onViewChange, sessionMessage }) {
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -122,6 +122,13 @@ export default function Login({ onLoginSuccess, onViewChange }) {
 
           <h2 className="pharmacy-login-card-title">Welcome Back</h2>
           <p className="pharmacy-login-card-subtitle">Login to your pharmacy portal</p>
+
+          {sessionMessage && !error && (
+            <div className="pharmacy-session-alert">
+              <Clock size={18} style={{ flexShrink: 0 }} />
+              <span>{sessionMessage}</span>
+            </div>
+          )}
 
           {error && (
             <div className="pharmacy-login-alert">

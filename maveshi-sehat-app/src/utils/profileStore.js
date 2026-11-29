@@ -1,8 +1,9 @@
 import { Platform } from 'react-native';
+import { saveSession } from './sessionStore';
 
 const BASE_URL = 'https://maveshi-sehat-api.onrender.com';
 
-let profile = {
+const DEFAULT_PROFILE = {
   userId: null,
   userName: '',
   fullName: '',
@@ -21,6 +22,8 @@ let profile = {
   isDarkMode: false
 };
 
+let profile = { ...DEFAULT_PROFILE };
+
 let listeners = [];
 
 export const getProfile = () => profile;
@@ -32,6 +35,22 @@ export const updateProfile = (newProfile) => {
       listener(profile);
     } catch (e) {
       console.error("Error in profileStore listener:", e);
+    }
+  });
+
+  // Automatically persist session changes if a user is logged in
+  if (profile.userId) {
+    saveSession(profile).catch(() => {});
+  }
+};
+
+export const resetProfile = () => {
+  profile = { ...DEFAULT_PROFILE };
+  listeners.forEach(listener => {
+    try {
+      listener(profile);
+    } catch (e) {
+      console.error("Error in profileStore listener during reset:", e);
     }
   });
 };

@@ -16,7 +16,8 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { getProfile, updateProfile, subscribeProfile } from '../../utils/profileStore';
+import { getProfile, updateProfile, resetProfile, subscribeProfile } from '../../utils/profileStore';
+import { clearSession } from '../../utils/sessionStore';
 import { clearSessionAiMessages } from '../../utils/aiChatSessionStore';
 import { getRecords, subscribe, loadRecords } from '../../utils/recordsStore';
 import { saveNotificationPreferences } from '../../services/notificationService';
@@ -133,9 +134,11 @@ export default function ProfileScreen() {
         { 
           text: t('Log Out'), 
           style: "destructive", 
-          onPress: () => {
+          onPress: async () => {
+            await clearSession();
+            resetProfile();
             clearSessionAiMessages();
-            navigation.replace('Welcome');
+            navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
           }
         }
       ]

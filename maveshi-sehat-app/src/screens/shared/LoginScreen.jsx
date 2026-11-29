@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, SafeAreaView, StatusBar, Keybo
 import { useNavigation } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import { updateProfile } from '../../utils/profileStore';
+import { saveSession } from '../../utils/sessionStore';
 import { clearSessionAiMessages } from '../../utils/aiChatSessionStore';
 import { t, useTranslation, subscribeTranslation } from '../../utils/translate';
 import { useTheme } from '../../utils/themeContext';
@@ -119,6 +120,7 @@ export default function LoginScreen() {
       }
 
       clearSessionAiMessages();
+      await saveSession(profileData);
       updateProfile(profileData);
 
       if (mappedRole === 'farmer') {
