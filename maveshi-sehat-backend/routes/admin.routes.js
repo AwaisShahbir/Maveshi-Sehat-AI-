@@ -130,14 +130,14 @@ module.exports = (pool, io) => {
       const trendRes = await pool.query(`
         SELECT 
           TO_CHAR(created_at, 'DD Mon') as day_name,
-          SUM(CASE WHEN disease = 'LSD' THEN 1 ELSE 0 END)::int as lsd_count,
-          SUM(CASE WHEN disease = 'FMD' THEN 1 ELSE 0 END)::int as fmd_count,
-          SUM(CASE WHEN disease IN ('Tick', 'Lice', 'Mites') THEN 1 ELSE 0 END)::int as tick_count,
+          SUM(CASE WHEN disease ILIKE '%LSD%' OR disease ILIKE '%Lumpy%' THEN 1 ELSE 0 END)::int as lsd_count,
+          SUM(CASE WHEN disease ILIKE '%FMD%' OR disease ILIKE '%Foot and Mouth%' THEN 1 ELSE 0 END)::int as fmd_count,
+          SUM(CASE WHEN disease ILIKE '%Tick%' OR disease ILIKE '%Parasite%' OR disease ILIKE '%Lice%' OR disease ILIKE '%Mites%' THEN 1 ELSE 0 END)::int as tick_count,
           DATE_TRUNC('day', created_at) as day_date
         FROM detections
         GROUP BY TO_CHAR(created_at, 'DD Mon'), DATE_TRUNC('day', created_at)
         ORDER BY day_date DESC
-        LIMIT 7
+        LIMIT 10
       `);
       const trendData = trendRes.rows.reverse().map(row => ({
         name: row.day_name,

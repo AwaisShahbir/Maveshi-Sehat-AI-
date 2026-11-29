@@ -28,12 +28,17 @@ export default function DiseaseAnalytics() {
     fetchRecords();
   }, []);
 
+  const isLsd = d => Boolean(d && (d.includes('LSD') || d.toLowerCase().includes('lumpy')));
+  const isFmd = d => Boolean(d && (d.includes('FMD') || d.toLowerCase().includes('foot and mouth')));
+  const isTick = d => Boolean(d && (d.toLowerCase().includes('tick') || d.toLowerCase().includes('parasite') || d.toLowerCase().includes('lice') || d.toLowerCase().includes('mites')));
+  const isHealthy = d => Boolean(d && (d.toLowerCase().includes('healthy') || d.toLowerCase().includes('bcs')));
+
   const total = records.length;
-  const lsd = records.filter(r => r.disease === 'LSD').length;
+  const lsd = records.filter(r => isLsd(r.disease)).length;
   const lsdPct = total ? Math.round((lsd / total) * 100) + '%' : '0%';
-  const fmd = records.filter(r => r.disease === 'FMD').length;
+  const fmd = records.filter(r => isFmd(r.disease)).length;
   const fmdPct = total ? Math.round((fmd / total) * 100) + '%' : '0%';
-  const tick = records.filter(r => r.disease === 'Tick').length;
+  const tick = records.filter(r => isTick(r.disease)).length;
   const tickPct = total ? Math.round((tick / total) * 100) + '%' : '0%';
 
   const stats = { total, lsd, lsdPct, fmd, fmdPct, tick, tickPct };
@@ -52,9 +57,9 @@ export default function DiseaseAnalytics() {
     });
     areaData.push({
       name: monthName,
-      LSD: monthlyRecords.filter(r => r.disease === 'LSD').length,
-      FMD: monthlyRecords.filter(r => r.disease === 'FMD').length,
-      Tick: monthlyRecords.filter(r => r.disease === 'Tick').length
+      LSD: monthlyRecords.filter(r => isLsd(r.disease)).length,
+      FMD: monthlyRecords.filter(r => isFmd(r.disease)).length,
+      Tick: monthlyRecords.filter(r => isTick(r.disease)).length
     });
   }
 
@@ -146,10 +151,10 @@ export default function DiseaseAnalytics() {
   };
 
   const modelPerformance = [
-    calculateDiseaseMetrics(r => r.disease === 'LSD', 'Roboflow / Vision Core', 'LSD'),
-    calculateDiseaseMetrics(r => r.disease === 'FMD', 'Roboflow / Vision Core', 'FMD'),
-    calculateDiseaseMetrics(r => r.disease === 'Tick' || r.disease === 'Lice' || r.disease === 'Mites', 'Roboflow / Vision Core', 'Tick / Parasites'),
-    calculateDiseaseMetrics(r => r.disease === 'Healthy' || r.disease === 'BCS Normal', 'Gemini Multimodal', 'Healthy / BCS')
+    calculateDiseaseMetrics(r => isLsd(r.disease), 'Roboflow / Vision Core', 'LSD'),
+    calculateDiseaseMetrics(r => isFmd(r.disease), 'Roboflow / Vision Core', 'FMD'),
+    calculateDiseaseMetrics(r => isTick(r.disease), 'Roboflow / Vision Core', 'Tick / Parasites'),
+    calculateDiseaseMetrics(r => isHealthy(r.disease), 'Gemini Multimodal', 'Healthy / BCS')
   ];
 
   const handleExportReport = () => {

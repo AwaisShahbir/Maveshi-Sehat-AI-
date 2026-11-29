@@ -172,14 +172,18 @@ export default function Reports() {
         const res = await fetch(`${API_BASE_URL}/api/admin/health-records`);
         if (!res.ok) throw new Error('Failed to fetch records');
         const data = await res.json();
+        const isLsd = d => Boolean(d && (d.includes('LSD') || d.toLowerCase().includes('lumpy')));
+        const isFmd = d => Boolean(d && (d.includes('FMD') || d.toLowerCase().includes('foot and mouth')));
+        const isTick = d => Boolean(d && (d.toLowerCase().includes('tick') || d.toLowerCase().includes('parasite') || d.toLowerCase().includes('lice') || d.toLowerCase().includes('mites')));
+
         const provMap = {};
         data.forEach(r => {
           const p = r.province || 'Unspecified';
           if (!provMap[p]) provMap[p] = { total: 0, lsd: 0, fmd: 0, tick: 0, other: 0 };
           provMap[p].total++;
-          if (r.disease === 'LSD') provMap[p].lsd++;
-          else if (r.disease === 'FMD') provMap[p].fmd++;
-          else if (r.disease === 'Tick') provMap[p].tick++;
+          if (isLsd(r.disease)) provMap[p].lsd++;
+          else if (isFmd(r.disease)) provMap[p].fmd++;
+          else if (isTick(r.disease)) provMap[p].tick++;
           else provMap[p].other++;
         });
 
@@ -197,12 +201,33 @@ export default function Reports() {
         const res = await fetch(`${API_BASE_URL}/api/admin/health-records`);
         if (!res.ok) throw new Error('Failed to fetch health records');
         const data = await res.json();
-        const headers = ['Model Architecture', 'Target Disease', 'Tested Scans', 'Benchmark Accuracy', 'Precision', 'Recall'];
+
+        const isLsd = d => Boolean(d && (d.includes('LSD') || d.toLowerCase().includes('lumpy')));
+        const isFmd = d => Boolean(d && (d.includes('FMD') || d.toLowerCase().includes('foot and mouth')));
+        const isTick = d => Boolean(d && (d.toLowerCase().includes('tick') || d.toLowerCase().includes('parasite') || d.toLowerCase().includes('lice') || d.toLowerCase().includes('mites')));
+
+        const calcStats = (filterFn) => {
+          const subset = data.filter(r => filterFn(r.disease));
+          const count = subset.length;
+          if (!count) return { count: 0, avgConf: 'N/A', highConfRate: 'N/A' };
+          const sum = subset.reduce((acc, r) => acc + (parseFloat(r.confidence) || 0), 0);
+          const avg = (sum / count).toFixed(1) + '%';
+          const high = subset.filter(r => (parseFloat(r.confidence) || 0) >= 70).length;
+          const rate = Math.round((high / count) * 100) + '%';
+          return { count, avgConf: avg, highConfRate: rate };
+        };
+
+        const lsdStats = calcStats(isLsd);
+        const fmdStats = calcStats(isFmd);
+        const tickStats = calcStats(isTick);
+        const allStats = calcStats(() => true);
+
+        const headers = ['Model Architecture', 'Target Disease', 'Tested Scans', 'Avg Confidence', 'High Confidence Rate (≥70%)'];
         const rows = [
-          ['ResNet50 v1.2', 'LSD (Lumpy Skin Disease)', data.filter(r => r.disease === 'LSD').length, '89.4%', '91.2%', '87.6%'],
-          ['ResNet50 v1.2', 'FMD (Foot & Mouth Disease)', data.filter(r => r.disease === 'FMD').length, '86.7%', '88.4%', '85.1%'],
-          ['ResNet50 v1.2', 'Tick Infestation', data.filter(r => r.disease === 'Tick').length, '84.2%', '85.9%', '82.5%'],
-          ['MobileNetV2 (Edge)', 'All Bovine Diseases', data.length, '81.3%', '83.1%', '79.5%']
+          ['Roboflow / Vision Core', 'LSD (Lumpy Skin Disease)', lsdStats.count, lsdStats.avgConf, lsdStats.highConfRate],
+          ['Roboflow / Vision Core', 'FMD (Foot & Mouth Disease)', fmdStats.count, fmdStats.avgConf, fmdStats.highConfRate],
+          ['Roboflow / Vision Core', 'Tick / Parasites', tickStats.count, tickStats.avgConf, tickStats.highConfRate],
+          ['Gemini / Multimodal', 'All Bovine Diagnostic Scans', allStats.count, allStats.avgConf, allStats.highConfRate]
         ];
         downloadCSV('AI_Model_Accuracy_Report.csv', headers, rows);
       }
