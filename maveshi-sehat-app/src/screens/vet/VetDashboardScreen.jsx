@@ -23,7 +23,7 @@ import { t, useTranslation } from '../../utils/translate';
 import { useTheme } from '../../utils/themeContext';
 import { getStyles } from '../../styles/VetDashboardScreenStyles';
 import io from 'socket.io-client';
-import { fetchUnreadCount } from '../../services/notificationService';
+import { fetchUnreadCount, displayLocalNotification } from '../../services/notificationService';
 
 export default function VetDashboardScreen() {
   const { colors, isDark } = useTheme();
@@ -110,8 +110,21 @@ export default function VetDashboardScreen() {
       }
     });
 
-    socket.on('new_notification', () => {
+    socket.on('new_notification', (newNotif) => {
       setUnreadNotifsCount(prev => prev + 1);
+      if (newNotif) {
+        displayLocalNotification({
+          notification: {
+            title: isUrdu ? (newNotif.title_ur || newNotif.title_en) : (newNotif.title_en || newNotif.title_ur),
+            body: isUrdu ? (newNotif.message_ur || newNotif.message_en) : (newNotif.message_en || newNotif.message_ur)
+          },
+          data: {
+            ...(newNotif.data || {}),
+            type: newNotif.type || 'system',
+            targetScreen: newNotif.type === 'heat_alert' ? 'HeatAlert' : (newNotif.type === 'consultation' ? 'VetCases' : 'VetNotificationCenter')
+          }
+        });
+      }
     });
 
     return () => {

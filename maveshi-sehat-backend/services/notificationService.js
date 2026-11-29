@@ -53,22 +53,26 @@ async function sendNotification({ pool, io, userId, type, title_en, title_ur, me
       [userId]
     );
 
+    let allowPush = true;
     if (prefRes.rows.length > 0) {
       const prefs = prefRes.rows[0];
-      if (prefs.enabled === false) {
-        return null; // Notifications globally muted for this user
-      }
-      if (type === 'chat' && prefs.messages === false) {
-        return null;
-      }
-      if (type === 'consultation' && prefs.consultations === false) {
-        return null;
-      }
-      if (type === 'prescription' && prefs.prescriptions === false) {
-        return null;
-      }
-      if (type === 'announcement' && prefs.announcements === false) {
-        return null;
+      // Critical heat_alert emergencies always bypass non-critical mutes
+      if (type !== 'heat_alert') {
+        if (prefs.enabled === false) {
+          allowPush = false;
+        }
+        if (type === 'chat' && prefs.messages === false) {
+          allowPush = false;
+        }
+        if (type === 'consultation' && prefs.consultations === false) {
+          allowPush = false;
+        }
+        if (type === 'prescription' && prefs.prescriptions === false) {
+          allowPush = false;
+        }
+        if (type === 'announcement' && prefs.announcements === false) {
+          allowPush = false;
+        }
       }
     }
 
@@ -108,8 +112,8 @@ async function sendNotification({ pool, io, userId, type, title_en, title_ur, me
       }
     }
 
-    // 4. Send Firebase Cloud Messaging push notification if configured
-    if (firebaseInitialized && admin) {
+    // 4. Send Firebase Cloud Messaging push notification if configured and allowed
+    if (allowPush && firebaseInitialized && admin) {
       try {
         const tokensRes = await pool.query(
           'SELECT fcm_token FROM user_push_tokens WHERE user_id = $1',
@@ -129,6 +133,20 @@ async function sendNotification({ pool, io, userId, type, title_en, title_ur, me
           stringifiedData.type = String(type || 'system');
           stringifiedData.title_ur = String(title_ur || '');
           stringifiedData.message_ur = String(message_ur || '');
+          if (!stringifiedData.targetScreen) {
+            stringifiedData.targetScreen = type === 'heat_alert' ? 'HeatAlert' : (type === 'consultation' ? 'MyConsultations' : 'Notifications');
+          }
+
+          let channelId = 'maveshi_general';
+          if (type === 'heat_alert') {
+            channelId = 'maveshi_heat_alerts';
+          } else if (type === 'consultation') {
+            channelId = 'maveshi_consultations';
+          } else if (type === 'chat' || type === 'prescription') {
+            channelId = 'maveshi_messages';
+          } else if (type === 'call') {
+            channelId = 'maveshi_calls';
+          }
 
           const fcmMessage = {
             tokens,
@@ -141,7 +159,7 @@ async function sendNotification({ pool, io, userId, type, title_en, title_ur, me
               priority: 'high',
               notification: {
                 sound: 'default',
-                channelId: type === 'chat' ? 'maveshi_messages' : 'maveshi_consultations',
+                channelId,
                 priority: 'max'
               }
             }

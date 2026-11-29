@@ -52,7 +52,7 @@ export default function FarmerNotificationCenterScreen({ navigation }) {
     try {
       const typeFilter = activeTab === 'All' ? 'all' : (
         activeTab === 'Consultations' ? 'consultation' : (
-          activeTab === 'Prescriptions' ? 'prescription' : 'announcement'
+          activeTab === 'Prescriptions' ? 'prescription' : 'alerts'
         )
       );
 

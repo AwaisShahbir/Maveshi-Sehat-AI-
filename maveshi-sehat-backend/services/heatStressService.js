@@ -477,14 +477,14 @@ async function checkAndDispatchDistrictAlerts(pool, io) {
           const usersRes = await pool.query(
             `SELECT id FROM users 
              WHERE (role = 'farmer' OR role = 'user') 
-             AND (district ILIKE $1 OR $1 ILIKE '%' || COALESCE(district, '') || '%')`,
-            [`%${dist.name}%`]
+             AND (district ILIKE $1 OR $2 ILIKE '%' || COALESCE(district, '') || '%')`,
+            [`%${dist.name}%`, dist.name]
           );
 
-          // Fallback: If no users have district set, notify all active farmers for major hubs
+          // Fallback: If no users have district set or during severe/emergency alerts, notify active farmers
           let targetUsers = usersRes.rows;
-          if (targetUsers.length === 0 && (dist.name === 'Lahore' || dist.name === 'Sahiwal' || dist.name === 'Okara')) {
-            const allFarmers = await pool.query(`SELECT id FROM users WHERE role = 'farmer' LIMIT 50`);
+          if (targetUsers.length === 0 && (thi >= 79 || dist.name === 'Lahore' || dist.name === 'Sahiwal' || dist.name === 'Okara' || dist.name === 'Faisalabad' || dist.name === 'Multan')) {
+            const allFarmers = await pool.query(`SELECT id FROM users WHERE (role = 'farmer' OR role = 'user') LIMIT 100`);
             targetUsers = allFarmers.rows;
           }
 
@@ -503,7 +503,8 @@ async function checkAndDispatchDistrictAlerts(pool, io) {
                 district: dist.name,
                 thi,
                 severity: stress.level,
-                alertId: alertInsert.rows[0]?.id
+                alertId: alertInsert.rows[0]?.id,
+                targetScreen: 'HeatAlert'
               }
             });
           }
