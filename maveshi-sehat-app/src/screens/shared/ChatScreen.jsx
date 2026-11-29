@@ -882,7 +882,7 @@ export default function ChatScreen() {
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ fontSize: 11, fontWeight: '700', color: '#059669', textTransform: 'uppercase' }}>
-                AI Medical Report Attached
+                {t('AI Medical Report Attached')}
               </Text>
               {attachedAiRecord.confidence ? (
                 <Text style={{ fontSize: 11, color: '#059669', marginLeft: 6, fontWeight: '600' }}>
@@ -891,11 +891,11 @@ export default function ChatScreen() {
               ) : null}
             </View>
             <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary }} numberOfLines={1}>
-              Livestock #{attachedAiRecord.animalId || attachedAiRecord.id || 'N/A'}: {attachedAiRecord.disease || attachedAiRecord.name || 'Analysis'}
+              {t('Livestock')} #{attachedAiRecord.animalId || attachedAiRecord.id || 'N/A'}: {attachedAiRecord.disease || attachedAiRecord.name || 'Analysis'}
             </Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ fontSize: 11, color: '#059669', fontWeight: '600', marginRight: 2 }}>View</Text>
+            <Text style={{ fontSize: 11, color: '#059669', fontWeight: '600', marginRight: 2 }}>{t('View')}</Text>
             <Feather name="chevron-right" size={16} color="#059669" />
           </View>
         </TouchableOpacity>
@@ -905,7 +905,7 @@ export default function ChatScreen() {
       {loading ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#58D66D" />
-          <Text style={styles.loadingText}>Fetching conversation...</Text>
+          <Text style={styles.loadingText}>{t('Fetching conversation...')}</Text>
         </View>
       ) : (
         <KeyboardAvoidingView 
@@ -940,8 +940,8 @@ export default function ChatScreen() {
                 <View style={styles.emptyChatIcon}>
                   <MaterialCommunityIcons name="message-text-outline" size={28} color={colors.primary} />
                 </View>
-                <Text style={styles.emptyChatTitle}>Start the consultation</Text>
-                <Text style={styles.emptyChatText}>Send a clear message or attach a photo to help the farmer.</Text>
+                <Text style={styles.emptyChatTitle}>{t('Start the consultation')}</Text>
+                <Text style={styles.emptyChatText}>{t('Send a clear message or attach a photo to help the farmer.')}</Text>
               </View>
             }
           />

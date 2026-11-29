@@ -24,7 +24,7 @@ export default function ChatMessageItem({
         <View style={styles.consultationStartContent}>
           <MaterialCommunityIcons name="clipboard-check-outline" size={16} color={colors.primary} />
           <Text style={styles.consultationStartText}>
-            {item.reason} consultation started
+            {item.reason} {t('consultation started')}
           </Text>
           {item.created_at && (
             <Text style={styles.consultationStartDate}>
@@ -61,7 +61,7 @@ export default function ChatMessageItem({
             <MaterialCommunityIcons name="file-document-edit" size={24} color="#FFF" />
             <View style={{ marginLeft: 8 }}>
               <Text style={styles.prescriptionHeaderTitle}>{t('Rx Prescription')}</Text>
-              <Text style={styles.prescriptionHeaderSubtitle}>Maveshi Sehat Vet Advice</Text>
+              <Text style={styles.prescriptionHeaderSubtitle}>{t('Maveshi Sehat Vet Advice')}</Text>
             </View>
           </View>
 
@@ -119,7 +119,7 @@ export default function ChatMessageItem({
             <MaterialCommunityIcons name="needle" size={24} color="#FFF" />
             <View style={{ marginLeft: 8 }}>
               <Text style={styles.prescriptionHeaderTitle}>{t('Vaccination Schedule')}</Text>
-              <Text style={styles.prescriptionHeaderSubtitle}>Maveshi Sehat Vet Advice</Text>
+              <Text style={styles.prescriptionHeaderSubtitle}>{t('Maveshi Sehat Vet Advice')}</Text>
             </View>
           </View>
 
@@ -170,7 +170,7 @@ export default function ChatMessageItem({
           <View style={styles.attachmentUnavailable}>
             <Feather name="paperclip" size={16} color={isMe ? '#FFF' : colors.textSecondary} />
             <Text style={[styles.attachmentUnavailableText, isMe ? styles.messageTextMe : styles.messageTextPartner]}>
-              Attachment unavailable
+              {t('Attachment unavailable')}
             </Text>
           </View>
         )}

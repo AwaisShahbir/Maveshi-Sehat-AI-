@@ -34,7 +34,7 @@ export default function PrescriptionModal({
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <MaterialCommunityIcons name="file-document-edit" size={24} color="#58D66D" />
-                <Text style={[styles.modalTitle, { marginLeft: 8 }]}>Write Prescription</Text>
+                <Text style={[styles.modalTitle, { marginLeft: 8 }]}>{t('Write Prescription')}</Text>
               </View>
               <TouchableOpacity onPress={onClose}>
                 <Feather name="x" size={24} color="#333" />
@@ -64,21 +64,21 @@ export default function PrescriptionModal({
                 <View key={index} style={styles.medicineFormRow}>
                   <TextInput
                     style={[styles.formInput, { flex: 2, marginRight: 6, marginBottom: 0 }]}
-                    placeholder="Medicine Name"
+                    placeholder={t('Medicine Name')}
                     placeholderTextColor="#999"
                     value={med.name}
                     onChangeText={(text) => onChangeMedicine(text, index, 'name')}
                   />
                   <TextInput
                     style={[styles.formInput, { flex: 1.2, marginRight: 6, marginBottom: 0 }]}
-                    placeholder="Dosage"
+                    placeholder={t('Dosage')}
                     placeholderTextColor="#999"
                     value={med.dosage}
                     onChangeText={(text) => onChangeMedicine(text, index, 'dosage')}
                   />
                   <TextInput
                     style={[styles.formInput, { flex: 1, marginRight: 6, marginBottom: 0 }]}
-                    placeholder="Days"
+                    placeholder={t('Days')}
                     placeholderTextColor="#999"
                     value={med.duration}
                     onChangeText={(text) => onChangeMedicine(text, index, 'duration')}

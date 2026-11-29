@@ -85,7 +85,7 @@ export default function ChatInputBar({
             onPress={onOpenPrescription}
           >
             <MaterialCommunityIcons name="pill" size={18} color="#58D66D" />
-            <Text style={styles.vetActionBtnTextOutline}>Rx</Text>
+            <Text style={styles.vetActionBtnTextOutline}>{t('Rx')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
@@ -93,14 +93,14 @@ export default function ChatInputBar({
             onPress={onOpenVaccination}
           >
             <MaterialCommunityIcons name="needle" size={18} color="#3B82F6" />
-            <Text style={[styles.vetActionBtnTextOutline, { color: '#3B82F6' }]}>Vaccine</Text>
+            <Text style={[styles.vetActionBtnTextOutline, { color: '#3B82F6' }]}>{t('Vaccine')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
             style={styles.vetActionBtnSolid} 
             onPress={onOpenResolution}
           >
-            <Text style={styles.vetActionBtnSolidText}>✓ Mark Resolved</Text>
+            <Text style={styles.vetActionBtnSolidText}>✓ {t('Mark Resolved')}</Text>
           </TouchableOpacity>
         </View>
       )}

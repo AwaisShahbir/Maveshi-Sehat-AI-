@@ -243,17 +243,8 @@ export default function VetProfileScreen() {
   };
 
   const renderMenuItem = (icon, title, subtitle, rightElement, onPress) => {
-    const profile = getProfile();
-    const lang = profile.language || 'English';
-    
     let leftText = t(title);
     let rightText = '';
-    
-    if (lang === 'Urdu') {
-      leftText = subtitle || title;
-    } else {
-      leftText = title;
-    }
 
     return (
       <TouchableOpacity style={styles.menuItem} onPress={onPress}>
@@ -429,10 +420,10 @@ export default function VetProfileScreen() {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
-                {activeModal === 'editProfile' && 'Edit Profile'}
-                {activeModal === 'license' && 'License Details'}
-                {activeModal === 'specialization' && 'Specialization'}
-                {activeModal === 'availability' && 'Availability Schedule'}
+                {activeModal === 'editProfile' && t('Edit Profile')}
+                {activeModal === 'license' && t('License Details')}
+                {activeModal === 'specialization' && t('Specialization')}
+                {activeModal === 'availability' && t('Availability Schedule')}
               </Text>
               <TouchableOpacity onPress={() => setActiveModal(null)} style={styles.modalCloseBtn}>
                 <Feather name="x" size={24} color="#333" />

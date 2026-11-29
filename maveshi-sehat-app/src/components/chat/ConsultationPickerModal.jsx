@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Modal, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { t } from '../../utils/translate';
 
 export default function ConsultationPickerModal({
   visible,
@@ -30,16 +31,16 @@ export default function ConsultationPickerModal({
             <Feather name="chevron-left" size={24} color="#FFF" />
           </TouchableOpacity>
           <View style={styles.consultationPickerHeaderText}>
-            <Text style={styles.consultationPickerTitle}>Choose a consultation</Text>
+            <Text style={styles.consultationPickerTitle}>{t('Choose a consultation')}</Text>
             <Text style={styles.consultationPickerSubtitle}>{partnerName}</Text>
           </View>
         </View>
         <ScrollView contentContainerStyle={styles.consultationPickerContent}>
           <View style={styles.consultationPickerIntro}>
             <MaterialCommunityIcons name="clipboard-text-outline" size={30} color={colors.primary} />
-            <Text style={styles.consultationPickerIntroTitle}>What would you like to discuss?</Text>
+            <Text style={styles.consultationPickerIntroTitle}>{t('What would you like to discuss?')}</Text>
             <Text style={styles.consultationPickerIntroText}>
-              Select the consultation before opening the chat. Your messages and prescriptions will be linked to this case.
+              {t('Select the consultation before opening the chat. Your messages and prescriptions will be linked to this case.')}
             </Text>
           </View>
           {consultationHistory.map((consultation, index) => {
@@ -66,9 +67,9 @@ export default function ConsultationPickerModal({
                   />
                 </View>
                 <View style={styles.consultationPickerRowDetails}>
-                  <Text style={styles.consultationPickerReason}>{consultation.reason || 'General consultation'}</Text>
+                  <Text style={styles.consultationPickerReason}>{consultation.reason || t('General consultation')}</Text>
                   <Text style={styles.consultationPickerDate}>
-                    Started {new Date(consultation.created_at).toLocaleDateString()}
+                    {t('Started')} {new Date(consultation.created_at).toLocaleDateString()}
                   </Text>
                 </View>
                 <View style={styles.consultationPickerStatus}>

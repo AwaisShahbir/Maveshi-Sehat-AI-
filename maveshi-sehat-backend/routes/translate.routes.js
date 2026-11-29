@@ -217,6 +217,28 @@ const BUILTIN_URDU_DICTIONARY = {
   "Due Tomorrow": "کل کی تاریخ",
   "e.g., Cow having high fever for 2 days": "مثلاً، 2 دن سے بخار میں مبتلا گائے",
   "Edit Profile": "پروفائل میں ترمیم",
+  "e.g. FMD Vaccine": "مثال: منہ کھر کی ویکسین",
+  "Any special instructions...": "کوئی خاص ہدایات...",
+  "Availability Schedule": "دستیابی کا شیڈول",
+  "Attachment unavailable": "منسلکہ دستیاب نہیں",
+  "Fetching conversation...": "گفتگو لوڈ ہو رہی ہے...",
+  "General consultation": "عمومی مشاورت",
+  "consultation started": "مشاورت شروع ہوئی",
+  "Choose a consultation": "مشاورت منتخب کریں",
+  "What would you like to discuss?": "آپ کس موضوع پر بات کرنا چاہتے ہیں؟",
+  "Select the consultation before opening the chat. Your messages and prescriptions will be linked to this case.": "چیٹ کھولنے سے پہلے مشاورت منتخب کریں۔ آپ کے پیغامات اور نسخے اس کیس سے منسلک ہوں گے۔",
+  "Start the consultation": "مشاورت شروع کریں",
+  "Started": "شروع ہوئی",
+  "Send a clear message or attach a photo to help the farmer.": "کسان کی مدد کے لیے واضح پیغام بھیجیں یا تصویر منسلک کریں۔",
+  "Send Schedule": "شیڈول بھیجیں",
+  "Schedule Vaccination": "حفاظتی ٹیکے کا شیڈول بنائیں",
+  "License Details": "لائسنس کی تفصیلات",
+  "Large Animal Specialist": "بڑے جانوروں کے ماہر",
+  "Maveshi Sehat Vet Advice": "مواشی صحت ڈاکٹر مشورہ",
+  "Medicine Name": "دوا کا نام",
+  "Dosage": "خوراک",
+  "Days": "دن",
+  "Write Prescription": "نسخہ لکھیں",
   "Email": "ای میل",
   "Email Address": "ای میل کا پتہ",
   "Email support": "ای میل مدد",
@@ -717,27 +739,38 @@ async function translateWithOpenAI(text, targetLang = 'ur', sourceLang = 'en') {
   return null;
 }
 
+const GEMINI_TRANSLATE_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+  'gemini-3.8-flash'
+];
+
 /**
- * Secondary Fallback: Google Gemini API (Free Tier)
+ * Gemini-based translation using working model chain (primary AI engine)
  */
 async function translateWithGemini(text, targetLang = 'ur', sourceLang = 'en') {
   const geminiKey = process.env.GEMINI_API_KEY;
   if (!geminiKey) return null;
 
-  try {
-    const { GoogleGenerativeAI } = require('@google/generative-ai');
-    const genAI = new GoogleGenerativeAI(geminiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  const { GoogleGenerativeAI } = require('@google/generative-ai');
+  const genAI = new GoogleGenerativeAI(geminiKey);
 
-    const prompt = `Translate this veterinary/livestock text into authentic, natural Pakistani Urdu for doctors and farmers. Return ONLY the Urdu translation:\n\n${text}`;
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const translated = response.text()?.trim();
-    if (translated && translated.length > 0) {
-      return translated;
+  const prompt = `You are a professional Pakistani veterinary and agricultural Urdu localization expert for the "Maveshi Sehat AI" livestock platform. Translate the following English text into authentic, grammatically correct Pakistani Urdu (Nastaleeq) suitable for livestock farmers and veterinary doctors. Rules:\n- Use professional, formal Urdu vocabulary (not colloquial)\n- Preserve acronyms (FMD, LSD, HS, PVMC), numbers, and technical medical terms as-is\n- Return ONLY the Urdu translation, no explanations\n\nText: ${text}`;
+
+  for (const modelName of GEMINI_TRANSLATE_MODELS) {
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName });
+      const result = await model.generateContent(prompt);
+      const translated = result.response.text()?.trim();
+      if (translated && translated.length > 0) {
+        return translated;
+      }
+    } catch (err) {
+      console.warn(`[Translate] Gemini model ${modelName} failed: ${err.message}`);
     }
-  } catch (err) {
-    console.warn('Gemini translation fallback warning:', err.message);
   }
   return null;
 }
@@ -745,9 +778,8 @@ async function translateWithGemini(text, targetLang = 'ur', sourceLang = 'en') {
 /**
  * Master Translation Function:
  * 1. Exact match in Professional Veterinary Dictionary (0ms)
- * 2. OpenAI GPT-4o-mini (Primary AI Engine)
- * 3. Google Gemini 1.5 Flash (Free AI Fallback)
- * 4. In-memory cache & original string fallback
+ * 2. Google Gemini (Primary AI Engine — multi-model chain)
+ * 3. In-memory cache & original string fallback
  */
 async function fetchOnlineTranslation(text, targetLang = 'ur', sourceLang = 'en') {
   if (!text || typeof text !== 'string') return '';
@@ -766,14 +798,7 @@ async function fetchOnlineTranslation(text, targetLang = 'ur', sourceLang = 'en'
     return val;
   }
 
-  // Tier 2: OpenAI GPT-4o-mini (High-Accuracy Contextual Translation)
-  const openAiTrans = await translateWithOpenAI(trimmed, targetLang, sourceLang);
-  if (openAiTrans) {
-    backendTranslationCache.set(cacheKey, openAiTrans);
-    return openAiTrans;
-  }
-
-  // Tier 3: Gemini 1.5 Flash Fallback
+  // Tier 2: Gemini multi-model chain (primary AI engine)
   const geminiTrans = await translateWithGemini(trimmed, targetLang, sourceLang);
   if (geminiTrans) {
     backendTranslationCache.set(cacheKey, geminiTrans);
