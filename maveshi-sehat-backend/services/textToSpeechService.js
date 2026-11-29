@@ -1,15 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const OpenAI = require('openai');
 const googleTTS = require('google-tts-api');
 const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
-
-const getOpenAIClient = () => {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return null;
-  return new OpenAI({ apiKey });
-};
 
 /**
  * Detects whether the text is primarily Urdu script or English/Latin
@@ -67,8 +60,7 @@ const synthesizeWithEdgeTTS = async (text, lang) => {
 /**
  * Converts text into spoken audio buffer using a Male voice persona.
  * 1. Microsoft Edge Neural Male TTS (Primary - Zero API key needed, high-definition male voice)
- * 2. OpenAI TTS with 'echo' (Fallback 1 - High quality natural male voice)
- * 3. Google TTS (Fallback 2 - Emergency fallback)
+ * 2. Google TTS (Fallback - Emergency fallback)
  *
  * @param {string} text - Text to synthesize into speech
  * @param {string} forcedLanguage - Optional language code ('ur' | 'en')
@@ -95,32 +87,10 @@ const synthesizeSpeech = async (text, forcedLanguage = null) => {
       return result;
     }
   } catch (edgeErr) {
-    console.warn('Edge Neural Male TTS failed, falling back to OpenAI TTS:', edgeErr.message);
+    console.warn('Edge Neural Male TTS failed, falling back to Google TTS:', edgeErr.message);
   }
 
-  // 2. Fallback 1: OpenAI TTS (echo = warm, natural male voice)
-  const openai = getOpenAIClient();
-  if (openai && cleanedText) {
-    try {
-      const truncated = cleanedText.length > 4000 ? cleanedText.substring(0, 4000) : cleanedText;
-      const mp3Response = await openai.audio.speech.create({
-        model: 'tts-1',
-        voice: 'echo', // Warm, professional male voice
-        input: truncated,
-      });
-
-      const audioBuffer = Buffer.from(await mp3Response.arrayBuffer());
-      return {
-        audioBuffer,
-        format: 'audio/mp3',
-        languageCode: lang,
-      };
-    } catch (openAiErr) {
-      console.warn('OpenAI Male TTS failed, falling back to Google TTS engine:', openAiErr.message);
-    }
-  }
-
-  // 3. Fallback 2: Free Google TTS Engine
+  // 2. Fallback: Free Google TTS Engine
   try {
     if (cleanedText.length <= 200) {
       const base64 = await googleTTS.getAudioBase64(cleanedText, {

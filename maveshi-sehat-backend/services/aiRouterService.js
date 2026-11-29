@@ -2,21 +2,14 @@ const { chatWithGemini } = require('./geminiService');
 const { chatWithGroq } = require('./groqService');
 const { getSystemPrompt } = require('../config/systemPrompt');
 
-/**
- * Detects the language mode of the user's message:
- * - 'ur_script': Contains Arabic/Urdu unicode characters
- * - 'roman_urdu': Contains Romanized Urdu vocabulary written in Latin alphabet
- * - 'en': Standard English query
- */
+
 const detectUserLanguage = (text) => {
   if (!text || typeof text !== 'string') return 'en';
 
-  // 1. Urdu Script
   if (/[\u0600-\u06FF]/.test(text)) {
     return 'ur_script';
   }
 
-  // 2. Normalize and check for Roman Urdu words
   const normalized = text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
   const words = normalized.split(/\s+/).filter(Boolean);
 
@@ -49,15 +42,10 @@ const detectUserLanguage = (text) => {
   return 'en';
 };
 
-/**
- * Deterministic Domain Guardrail:
- * Checks whether user query is unambiguously outside livestock/Maveshi Sehat scope.
- */
 const checkDomainBoundary = (message) => {
   if (!message || typeof message !== 'string') return { allowed: true };
   const lower = message.toLowerCase().trim();
 
-  // 0. Strict Data Privacy & Internal Metrics Guardrail
   const metricsPatterns = [
     /\b(how many|how much|total|kitne|kitnay)\s+.*(vet|vets|doctor|doctors|daktar|users|registered|accounts|platefrom|platform)\b/,
     /\b(list of|all)\s+(vets|doctors|users|registered)\b/,
@@ -78,7 +66,6 @@ const checkDomainBoundary = (message) => {
     return { allowed: false, refusalText };
   }
 
-  // Allow livestock & Maveshi Sehat keywords regardless of other words
   const livestockTerms = [
     'cow', 'cattle', 'buffalo', 'gaye', 'gai', 'gay', 'bhains', 'bhens', 'bhense', 'janwar',
     'livestock', 'doodh', 'milk', 'bachra', 'bachiya', 'katta', 'katti', 'calf', 'calves',
@@ -94,14 +81,12 @@ const checkDomainBoundary = (message) => {
     return { allowed: true };
   }
 
-  // Greetings, capability checks, or short conversational pleasantries are permitted
   const pleasantries = ['hi', 'hello', 'salam', 'assalam', 'aoa', 'kya haal', 'how are you', 'roman', 'urdu', 'english', 'help', 'madad'];
   const isShortGreeting = pleasantries.some(p => lower.includes(p)) && lower.split(/\s+/).length <= 6;
   if (isShortGreeting) {
     return { allowed: true };
   }
 
-  // Unambiguous out-of-domain patterns
   const bannedPatterns = [
     /\b(python|javascript|coding|react|java|c\+\+|html|css|sql|function|algorithm|programming)\b/,
     /\b(politics|imran khan|nawaz sharif|election|parliament|pti|pmln|biden|trump|modi)\b/,
@@ -130,9 +115,6 @@ const checkDomainBoundary = (message) => {
   return { allowed: true };
 };
 
-/**
- * Builds a strict language directive to prevent LLM script mixing
- */
 const buildLanguageDirective = (userMessage, role = 'farmer', userName = 'User') => {
   const lang = detectUserLanguage(userMessage);
   const isVet = role === 'vet' || role === 'veterinarian';
@@ -184,39 +166,12 @@ ${sharedConstraints}`;
   }
 };
 
-async function chatWithOpenAI(userMessage, history = [], systemPrompt = '') {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
-  const OpenAI = require('openai');
-  const openai = new OpenAI({ apiKey });
-
-  const messages = [{ role: 'system', content: systemPrompt }];
-  for (const h of history) {
-    if (h.content && typeof h.content === 'string' && h.content.trim()) {
-      messages.push({
-        role: (h.role === 'assistant' || h.role === 'model') ? 'assistant' : 'user',
-        content: h.content
-      });
-    }
-  }
-  messages.push({ role: 'user', content: userMessage });
-
-  const completion = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
-    messages,
-    max_tokens: 600,
-    temperature: 0.3
-  });
-
-  return completion.choices[0]?.message?.content?.trim() || '';
-}
-
 /**
  * Intelligent AI Router:
  * 1. Executes deterministic domain boundary guardrail check
  * 2. Selects role-tailored system prompt (Farmer vs Veterinarian)
  * 3. Attaches dynamic language enforcement directive and platform directory
- * 4. Routes through Google Gemini (Primary) with Groq and OpenAI fallback
+ * 4. Routes through Google Gemini (Primary) with Groq fallback
  */
 const routeChatMessage = async (userMessage, history = [], options = {}) => {
   // 1. Guardrail Check
@@ -256,14 +211,8 @@ const routeChatMessage = async (userMessage, history = [], options = {}) => {
       const reply = await chatWithGroq(userMessage, history, combinedSystemPrompt);
       return { reply, provider: 'groq' };
     } catch (groqError) {
-      console.warn('Fallback AI (Groq) failed, attempting OpenAI fallback. Error:', groqError.message);
-      try {
-        const reply = await chatWithOpenAI(userMessage, history, combinedSystemPrompt);
-        return { reply, provider: 'openai' };
-      } catch (openAiError) {
-        console.error('All AI services failed:', openAiError.message);
-        throw new Error(`All AI services failed. Gemini: ${geminiError.message} | Groq: ${groqError.message} | OpenAI: ${openAiError.message}`);
-      }
+      console.error('All AI services failed:', groqError.message);
+      throw new Error(`All AI services failed. Gemini: ${geminiError.message} | Groq: ${groqError.message}`);
     }
   }
 };

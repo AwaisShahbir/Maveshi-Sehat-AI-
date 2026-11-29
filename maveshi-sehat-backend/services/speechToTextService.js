@@ -1,6 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const OpenAI = require('openai');
 const Groq = require('groq-sdk');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
@@ -38,7 +37,7 @@ const getAudioMimeType = (filePath) => {
 
 /**
  * Transcribes audio file to text using Gemini Multimodal Audio (Primary),
- * with graceful fallback to OpenAI Whisper and Groq Whisper.
+ * with graceful fallback to Groq Whisper.
  *
  * @param {string} audioFilePath - Local path of the recorded audio file (m4a, mp3, wav, etc.)
  * @returns {Promise<{ transcript: string, language?: string }>}
@@ -94,33 +93,11 @@ Rules:
         }
       }
     } catch (geminiErr) {
-      console.warn('Gemini Audio STT failed, falling back to OpenAI Whisper:', geminiErr.message);
+      console.warn('Gemini Audio STT failed, attempting Groq fallback:', geminiErr.message);
     }
   }
 
-  // 2. Fallback: OpenAI Whisper (if credits available)
-  if (process.env.OPENAI_API_KEY) {
-    try {
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-      const fileStream = fs.createReadStream(audioFilePath);
-      const transcription = await openai.audio.transcriptions.create({
-        file: fileStream,
-        model: 'whisper-1',
-        prompt: 'مویشی، گائے، بھینس، بکری، مویشی صحت، ڈاکٹر، Livestock dairy farming query in Urdu or English',
-      });
-
-      if (transcription && transcription.text && transcription.text.trim().length > 0) {
-        console.log('🎤 OpenAI Whisper transcription success:', transcription.text);
-        return {
-          transcript: transcription.text.trim(),
-        };
-      }
-    } catch (openAiErr) {
-      console.warn('OpenAI Whisper STT failed, falling back to Groq Whisper:', openAiErr.message);
-    }
-  }
-
-  // 3. Fallback: Groq Whisper
+  // 2. Fallback: Groq Whisper
   if (process.env.GROQ_API_KEY) {
     try {
       const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });

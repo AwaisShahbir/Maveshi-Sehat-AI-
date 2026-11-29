@@ -1136,7 +1136,7 @@ export const prefetchTranslations = async (keys = CORE_UI_KEYS, targetLang = 'ur
 };
 
 /**
- * Translates an English string dynamically using the Backend API (OpenAI GPT-4o-mini / Gemini)
+ * Translates an English string dynamically using the Backend API (Gemini / Dictionary)
  */
 export const translateText = async (text, targetLang = 'ur', sourceLang = 'en') => {
   if (!text || typeof text !== 'string') return '';
@@ -1224,7 +1224,7 @@ export const t = (enText, fallback = '') => {
     return fallback;
   }
 
-  // 4. Trigger dynamic OpenAI/Gemini background translation
+  // 4. Trigger dynamic Gemini background translation
   translateText(trimmed, 'ur');
   return enText;
 };

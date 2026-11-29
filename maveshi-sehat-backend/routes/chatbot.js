@@ -270,7 +270,7 @@ module.exports = (pool) => {
         }
       }
 
-      // 2. Transcribe with OpenAI Whisper
+      // 2. Transcribe speech to text
       const { transcript } = await transcribeAudio(localFilePath);
 
       if (!transcript || transcript.trim().length === 0) {

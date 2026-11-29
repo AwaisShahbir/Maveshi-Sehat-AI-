@@ -702,43 +702,6 @@ for (const [key, val] of Object.entries(BUILTIN_URDU_DICTIONARY)) {
   backendTranslationCache.set(`${key.trim()}_en_ur`, val);
 }
 
-/**
- * High-accuracy OpenAI GPT-4o-mini translation for dynamic and user-generated texts
- */
-async function translateWithOpenAI(text, targetLang = 'ur', sourceLang = 'en') {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return null;
-
-  try {
-    const OpenAI = require('openai');
-    const openai = new OpenAI({ apiKey });
-
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: 'You are an expert Pakistani Veterinary and Agricultural localization specialist for the "Maveshi Sehat" livestock platform. Translate the given English text into natural, authentic, grammatically correct Pakistani Urdu (نستعلیق انداز) suitable for livestock farmers and veterinary doctors. Rules:\n- Never use literal or machine translation (e.g. Google Translate style).\n- Preserve medical acronyms (e.g. FMD, LSD, HS), numbers, and technical terms.\n- Return ONLY the clean translated Urdu text without explanations or quotes.'
-        },
-        {
-          role: 'user',
-          content: text
-        }
-      ],
-      temperature: 0.2,
-      max_tokens: 300
-    });
-
-    const translated = completion.choices?.[0]?.message?.content?.trim();
-    if (translated && translated.length > 0) {
-      return translated;
-    }
-  } catch (err) {
-    console.warn('OpenAI translation warning:', err.message);
-  }
-  return null;
-}
-
 const GEMINI_TRANSLATE_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3.5-flash',
