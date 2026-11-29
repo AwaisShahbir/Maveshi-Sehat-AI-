@@ -7,7 +7,6 @@ import {
   ScrollView, 
   StatusBar, 
   Alert, 
-  Switch, 
   Platform, 
   ActivityIndicator,
   Modal,
@@ -45,7 +44,6 @@ export default function VetDashboardScreen() {
     return () => unsubscribe();
   }, []);
 
-  const [isAvailable, setIsAvailable] = useState(true);
   const [loading, setLoading] = useState(true);
   const [cases, setCases] = useState([]);
   const [unreadNotifsCount, setUnreadNotifsCount] = useState(0);
@@ -239,15 +237,6 @@ export default function VetDashboardScreen() {
           <View style={styles.welcomeCard}>
             <View style={styles.welcomeLeft}>
               <Text style={styles.welcomeTitle}>{t('Good Morning')}, {userName}</Text>
-            </View>
-            <View style={styles.availableToggle}>
-              <Switch
-                trackColor={{ false: '#767577', true: '#FFF' }}
-                thumbColor={isAvailable ? '#F5B041' : '#f4f3f4'}
-                ios_backgroundColor="#3e3e3e"
-                onValueChange={() => setIsAvailable(!isAvailable)}
-                value={isAvailable}
-              />
             </View>
           </View>
         </View>

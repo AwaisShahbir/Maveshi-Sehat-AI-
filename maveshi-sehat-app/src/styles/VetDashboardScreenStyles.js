@@ -46,8 +46,6 @@ export const getStyles = (colors = LIGHT_THEME, isDark = false) => {
     welcomeTitle: { color: '#FFF', fontSize: 18, fontWeight: '800' },
     welcomeUrdu: { color: 'rgba(255,255,255,0.92)', fontSize: 14, marginTop: 4 },
     welcomeSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 8 },
-    availableToggle: { alignItems: 'flex-end' },
-    availableText: { color: '#FFF', fontSize: 12, marginBottom: 5, fontWeight: '600' },
     statsContainer: { flexDirection: 'row', paddingHorizontal: 12, marginTop: -30, justifyContent: 'space-between' },
     statCard: { 
       backgroundColor: colors.card, 
