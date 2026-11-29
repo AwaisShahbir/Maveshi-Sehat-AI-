@@ -122,7 +122,7 @@ export default function VetVerification() {
       return v.status === 'pending' || v.status === 'info_requested';
     }
     if (activeTab === 'approved') {
-      return v.status === 'approved' || v.status === 'verified';
+      return v.status === 'approved' || v.status === 'verified' || v.status === 'active';
     }
     if (activeTab === 'rejected') {
       return v.status === 'rejected';
@@ -145,7 +145,7 @@ export default function VetVerification() {
           className={`vet-tab-btn ${activeTab === 'approved' ? 'active' : ''}`}
           onClick={() => setActiveTab('approved')}
         >
-          Approved Doctors ({vets.filter(v => v.status === 'approved' || v.status === 'verified').length})
+          Approved Doctors ({vets.filter(v => v.status === 'approved' || v.status === 'verified' || v.status === 'active').length})
         </button>
         <button 
           className={`vet-tab-btn ${activeTab === 'rejected' ? 'active' : ''}`}
@@ -317,7 +317,7 @@ export default function VetVerification() {
               {/* Card Footer: Status on one end, View Full Profile on opposite end */}
               <div className="vet-card-footer">
                 <span className={`badge ${
-                  vet.status === 'verified' || vet.status === 'approved' 
+                  vet.status === 'verified' || vet.status === 'approved' || vet.status === 'active'
                     ? 'badge-green' 
                     : vet.status === 'info_requested' 
                     ? 'badge-orange' 
@@ -325,7 +325,7 @@ export default function VetVerification() {
                     ? 'badge-red'
                     : 'badge-orange'
                 }`}>
-                  {vet.status === 'verified' || vet.status === 'approved' 
+                  {vet.status === 'verified' || vet.status === 'approved' || vet.status === 'active'
                     ? 'VERIFIED DOCTOR' 
                     : vet.status === 'info_requested' 
                     ? 'INFO REQUESTED' 

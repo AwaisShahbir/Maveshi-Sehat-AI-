@@ -10,22 +10,36 @@ module.exports = (pool, io) => {
   router.get('/api/vets', async (req, res) => {
     try {
       const { district, ownerName } = req.query;
-      let query = "SELECT id, full_name, district, specialization, experience_years, status, consultation_mode FROM users WHERE role = 'vet' AND status = 'verified'";
-      const params = [];
+      let targetDistrict = district ? district.trim() : null;
 
-      if (district) {
-        query += " AND district ILIKE $1";
-        params.push(district);
-      } else if (ownerName) {
-        const ownerRes = await pool.query("SELECT district FROM users WHERE full_name ILIKE $1 AND role = 'farmer'", [ownerName]);
+      if (!targetDistrict && ownerName && ownerName.trim()) {
+        const ownerRes = await pool.query(
+          "SELECT district FROM users WHERE TRIM(full_name) ILIKE TRIM($1) AND role = 'farmer'",
+          [ownerName.trim()]
+        );
         if (ownerRes.rows.length > 0 && ownerRes.rows[0].district) {
-          query += " AND district ILIKE $1";
-          params.push(ownerRes.rows[0].district);
+          targetDistrict = ownerRes.rows[0].district.trim();
         }
       }
 
-      const result = await pool.query(query, params);
-      res.status(200).json(result.rows);
+      const baseQuery = `
+        SELECT id, full_name, district, specialization, experience_years, status, consultation_mode
+        FROM users
+        WHERE role = 'vet' AND status IN ('verified', 'approved', 'active')
+      `;
+
+      if (targetDistrict) {
+        const districtRes = await pool.query(
+          `${baseQuery} AND district ILIKE $1 ORDER BY full_name ASC`,
+          [targetDistrict]
+        );
+        if (districtRes.rows.length > 0) {
+          return res.status(200).json(districtRes.rows);
+        }
+      }
+
+      const allRes = await pool.query(`${baseQuery} ORDER BY full_name ASC`);
+      res.status(200).json(allRes.rows);
     } catch (err) {
       console.error('Error fetching vets:', err.message);
       res.status(500).json({ error: 'Failed to fetch veterinarians' });

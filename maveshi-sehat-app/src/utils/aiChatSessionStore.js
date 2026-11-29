@@ -1,9 +1,3 @@
-/**
- * In-memory AI Chat Session Store
- * Keeps AI Assistant conversation history intact during the active login session.
- * Wiped upon user logout or app cold restart so that chat history is strictly session-scoped.
- */
-
 let sessionMessages = {
   farmer: null,
   vet: null,

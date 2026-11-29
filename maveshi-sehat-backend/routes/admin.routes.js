@@ -29,7 +29,7 @@ module.exports = (pool, io) => {
     try {
       const totalUsersRes = await pool.query("SELECT COUNT(*) FROM users WHERE role != 'admin'");
       const totalFarmersRes = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'farmer'");
-      const activeVetsRes = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'vet' AND status = 'verified'");
+      const activeVetsRes = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'vet' AND status IN ('verified', 'approved', 'active')");
       const pendingVetsRes = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'vet' AND status = 'pending'");
       
       const approvedPharmaciesRes = await pool.query("SELECT COUNT(*) FROM pharmacies WHERE status = 'approved'");
@@ -267,11 +267,14 @@ module.exports = (pool, io) => {
         return res.status(200).json({ message: `User "${userToDelete.full_name}" deleted successfully.` });
       }
 
+      const targetUserRes = await pool.query("SELECT role FROM users WHERE id = $1", [targetId]);
+      const targetRole = targetUserRes.rows[0]?.role;
+
       let newStatus = 'approved';
-      if (action === 'approve') newStatus = 'verified';
+      if (action === 'approve') newStatus = targetRole === 'vet' ? 'verified' : 'approved';
       else if (action === 'reject') newStatus = 'rejected';
       else if (action === 'block') newStatus = 'blocked';
-      else if (action === 'unblock') newStatus = 'active';
+      else if (action === 'unblock') newStatus = targetRole === 'vet' ? 'verified' : 'active';
       else if (action === 'request_info') newStatus = 'info_requested';
 
       await pool.query("UPDATE users SET status = $1 WHERE id = $2", [newStatus, targetId]);

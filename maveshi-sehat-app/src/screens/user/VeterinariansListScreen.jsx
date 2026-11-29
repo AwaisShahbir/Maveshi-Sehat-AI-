@@ -167,7 +167,15 @@ export default function VeterinariansListScreen() {
   const fetchVets = async () => {
     try {
       const baseUrl = 'https://maveshi-sehat-api.onrender.com';
-      const url = `${baseUrl}/api/vets?ownerName=${encodeURIComponent(userName)}`;
+      const userDistrict = profile.location || profile.district || '';
+      const queryParts = [];
+      if (userDistrict && userDistrict.trim()) {
+        queryParts.push(`district=${encodeURIComponent(userDistrict.trim())}`);
+      }
+      if (userName && userName.trim()) {
+        queryParts.push(`ownerName=${encodeURIComponent(userName.trim())}`);
+      }
+      const url = queryParts.length > 0 ? `${baseUrl}/api/vets?${queryParts.join('&')}` : `${baseUrl}/api/vets`;
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error('Failed to fetch vets');
