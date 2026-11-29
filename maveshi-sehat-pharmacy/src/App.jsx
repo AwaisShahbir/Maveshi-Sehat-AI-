@@ -29,7 +29,7 @@ export default function App() {
   useEffect(() => {
     const sessionResult = getPharmacySession();
     if (sessionResult.expired) {
-      setSessionMessage('Your previous session expired due to inactivity. Please log in again.');
+      setSessionMessage('Your previous session expired due to 3 minutes of inactivity. Please log in again.');
       setCurrentView('login');
     } else if (sessionResult.pharmacy) {
       setPharmacy(sessionResult.pharmacy);
@@ -85,10 +85,10 @@ export default function App() {
       const elapsed = now - lastActive;
 
       if (elapsed >= INACTIVITY_TIMEOUT_MS) {
-        // Inactivity threshold reached (2.5 minutes) -> Auto Logout
-        handleLogout('You have been logged out due to 2.5 minutes of inactivity.');
+        // Inactivity threshold reached (3 minutes) -> Auto Logout
+        handleLogout('You have been logged out due to 3 minutes of inactivity.');
       } else if (elapsed >= INACTIVITY_TIMEOUT_MS - WARNING_BEFORE_MS) {
-        // Warning threshold reached (2 minutes) -> Show warning dialog
+        // Warning threshold reached (2.5 minutes) -> Show warning dialog
         const secLeft = Math.max(1, Math.ceil((INACTIVITY_TIMEOUT_MS - elapsed) / 1000));
         setRemainingSeconds(secLeft);
         setShowInactivityWarning(true);
@@ -113,7 +113,7 @@ export default function App() {
         const lastActive = getLastPharmacyActivity();
         const elapsed = Date.now() - lastActive;
         if (elapsed >= INACTIVITY_TIMEOUT_MS) {
-          handleLogout('You have been logged out due to 2.5 minutes of inactivity.');
+          handleLogout('You have been logged out due to 3 minutes of inactivity.');
         } else {
           registerUserActivity();
         }

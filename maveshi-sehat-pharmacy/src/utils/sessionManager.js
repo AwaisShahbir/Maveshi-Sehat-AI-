@@ -6,10 +6,10 @@
 export const SESSION_KEY = 'maveshi_sehat_pharmacy_session';
 export const LAST_ACTIVITY_KEY = 'maveshi_pharmacy_last_activity';
 
-// Inactivity threshold: 2.5 minutes (150,000 ms), within the requested 2 to 3 minutes window
-export const INACTIVITY_TIMEOUT_MS = 2.5 * 60 * 1000;
+// Inactivity threshold: 3 minutes (180,000 ms)
+export const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000;
 
-// Warning dialog appears 30 seconds prior to automatic logout (at 2 minutes of inactivity)
+// Warning dialog appears 30 seconds prior to automatic logout (at 2.5 minutes of inactivity)
 export const WARNING_BEFORE_MS = 30 * 1000;
 
 /**
@@ -34,7 +34,7 @@ export const savePharmacySession = (pharmacyData) => {
 
 /**
  * Retrieve active pharmacy session from localStorage.
- * If expired (> 2.5 minutes since last active), clears session and returns { pharmacy: null, expired: true }
+ * If expired (> 3 minutes since last active), clears session and returns { pharmacy: null, expired: true }
  * @returns {{ pharmacy: Object|null, expired: boolean }}
  */
 export const getPharmacySession = () => {

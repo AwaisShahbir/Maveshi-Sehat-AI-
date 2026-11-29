@@ -13,7 +13,7 @@ export default function InactivityModal({ remainingSeconds, onKeepAlive, onLogou
         <h3 className="inactivity-modal-title">Session Expiring Soon</h3>
         
         <p className="inactivity-modal-desc">
-          You have been inactive for over 2 minutes. For your pharmacy account's security, you will be automatically logged out in:
+          You have been inactive. For your pharmacy account&apos;s security, you will be automatically logged out after 3 minutes in:
         </p>
 
         <div className="inactivity-countdown-box">
