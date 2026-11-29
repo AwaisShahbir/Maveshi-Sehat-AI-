@@ -288,7 +288,7 @@ module.exports = (pool) => {
       // 4. TTS Voice Reply
       let audioUrl = null;
       try {
-        const { audioBuffer } = await synthesizeSpeech(reply);
+        const { audioBuffer } = await synthesizeSpeech(reply, isUrdu ? 'ur' : null);
         const replyAudioFileName = `voice-reply-${Date.now()}.mp3`;
         const replyAudioPath = path.join(__dirname, '../uploads', replyAudioFileName);
         fs.writeFileSync(replyAudioPath, audioBuffer);
