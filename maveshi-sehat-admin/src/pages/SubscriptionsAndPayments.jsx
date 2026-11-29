@@ -21,7 +21,7 @@ import {
 import '../styles/App.css';
 
 export default function SubscriptionsAndPayments() {
-  const [activeTab, setActiveTab] = useState('subscriptions'); // 'subscriptions', 'orders', or 'commissions'
+  const [activeTab, setActiveTab] = useState('subscriptions');
   const [subscriptions, setSubscriptions] = useState([]);
   const [orderProofs, setOrderProofs] = useState([]);
   const [pharmacyCommissions, setPharmacyCommissions] = useState([]);
@@ -297,7 +297,6 @@ export default function SubscriptionsAndPayments() {
 
   return (
     <div style={{ padding: '24px', maxWidth: '1280px', margin: '0 auto' }}>
-      {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', margin: '0 0 6px 0' }}>
@@ -327,7 +326,6 @@ export default function SubscriptionsAndPayments() {
         </button>
       </div>
 
-      {/* Tabs */}
       <div style={{ display: 'flex', gap: '12px', borderBottom: '2px solid #E2E8F0', marginBottom: '20px' }}>
         <button
           onClick={() => setActiveTab('subscriptions')}
@@ -426,7 +424,6 @@ export default function SubscriptionsAndPayments() {
         </button>
       </div>
 
-      {/* Search Bar */}
       <div style={{ marginBottom: '20px', position: 'relative', maxWidth: '380px' }}>
         <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
         <input
@@ -445,13 +442,11 @@ export default function SubscriptionsAndPayments() {
         />
       </div>
 
-      {/* Content Area */}
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px', color: '#64748B' }}>
           Loading payment requests...
         </div>
       ) : activeTab === 'subscriptions' ? (
-        /* Subscriptions Table */
         <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
           {filteredSubs.length === 0 ? (
             <div style={{ padding: '50px', textAlign: 'center', color: '#64748B' }}>
@@ -582,9 +577,7 @@ export default function SubscriptionsAndPayments() {
           )}
         </div>
       ) : (
-        /* Orders Payment Proofs Table */
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* Pharmacy Authority Separation Banner */}
           <div style={{
             backgroundColor: '#F0FDF4',
             border: '1px solid #BBF7D0',
@@ -717,11 +710,8 @@ export default function SubscriptionsAndPayments() {
         </div>
       )}
 
-      {/* Tab 3: Pharmacy Commissions & Settlements */}
       {activeTab === 'commissions' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-
-          {/* Financials KPI Header */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
             <div style={{ backgroundColor: '#FFF', padding: '18px', borderRadius: '14px', border: '1px solid #E2E8F0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
               <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>TOTAL MARKETPLACE SALES</span>
@@ -752,7 +742,6 @@ export default function SubscriptionsAndPayments() {
             </div>
           </div>
 
-          {/* Section 1: Pending Settlement Proofs */}
           <div style={{ backgroundColor: '#FFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
@@ -906,7 +895,6 @@ export default function SubscriptionsAndPayments() {
             )}
           </div>
 
-          {/* Section 2: All Pharmacies Commission Ledger */}
           <div style={{ backgroundColor: '#FFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
@@ -1017,7 +1005,6 @@ export default function SubscriptionsAndPayments() {
         </div>
       )}
 
-      {/* Image Zoom Modal */}
       {selectedProofImg && (
         <div style={{
           position: 'fixed',

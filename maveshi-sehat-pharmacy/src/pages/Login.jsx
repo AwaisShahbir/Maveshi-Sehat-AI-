@@ -40,7 +40,6 @@ export default function Login({ onLoginSuccess, onViewChange, sessionMessage }) 
 
   return (
     <div className="pharmacy-login-wrapper">
-      {/* Left Branding Sidepane */}
       <div className="pharmacy-login-branding">
         <div className="pharmacy-login-brand-header">
           <div className="pharmacy-login-logo-ring">
@@ -108,10 +107,8 @@ export default function Login({ onLoginSuccess, onViewChange, sessionMessage }) 
         </div>
       </div>
 
-      {/* Right Form Sidepane */}
       <div className="pharmacy-login-form-pane">
         <div className="pharmacy-login-card">
-          {/* Mobile Brand Header */}
           <div className="pharmacy-login-mobile-brand">
             <div className="pharmacy-login-mobile-logo-ring">
               <img src={logoImg} alt="Maveshi Sehat AI" className="pharmacy-login-mobile-logo" />

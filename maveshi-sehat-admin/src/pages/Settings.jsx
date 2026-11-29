@@ -8,7 +8,6 @@ export default function Settings({ onProfileUpdate }) {
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [loading, setLoading] = useState(false);
 
-  // Profile Form States
   const [profileName, setProfileName] = useState(() => {
     try {
       const u = JSON.parse(localStorage.getItem('maveshi_sehat_admin_user') || '{}');
@@ -36,19 +35,16 @@ export default function Settings({ onProfileUpdate }) {
   const [avatarUrl, setAvatarUrl] = useState(() => localStorage.getItem('adminAvatar') || '');
   const fileInputRef = useRef(null);
 
-  // Security Form States
   const [currentPwd, setCurrentPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [confirmPwd, setConfirmPwd] = useState('');
 
-  // Notification Preferences States
   const [emailNotif, setEmailNotif] = useState(true);
   const [smsNotif, setSmsNotif] = useState(true);
   const [outbreakAlerts, setOutbreakAlerts] = useState(true);
   const [newUserReg, setNewUserReg] = useState(true);
   const [vetReq, setVetReq] = useState(true);
 
-  // System Settings States
   const [threshold, setThreshold] = useState(85);
   const [language, setLanguage] = useState('English');
   const [timezone, setTimezone] = useState('utc-5');
@@ -59,14 +55,12 @@ export default function Settings({ onProfileUpdate }) {
   const [supportHours, setSupportHours] = useState('Mon - Sat: 9:00 AM - 6:00 PM (PKT)');
   const [officeAddress, setOfficeAddress] = useState('Maveshi Sehat AI National Livestock Center, Lahore, Pakistan');
 
-  // AI Assistant Control States
   const [aiEnabled, setAiEnabled] = useState(true);
   const [aiMessageUrdu, setAiMessageUrdu] = useState('ایڈمن نے AI اسسٹنٹ سروس کو عارضی طور پر مینٹیننس کے لیے معطل کیا ہے۔ براہ کرم کچھ دیر بعد دوبارہ رجوع کریں۔');
   const [aiMessageEn, setAiMessageEn] = useState('AI Assistant service is temporarily paused for maintenance by administrator. Please check back shortly.');
   const [aiStrictGuardrails, setAiStrictGuardrails] = useState(true);
   const [aiVetPersona, setAiVetPersona] = useState(true);
 
-  // Load initial settings and profile from backend API
   useEffect(() => {
     const fetchProfileAndSettings = async () => {
       try {
@@ -125,7 +119,6 @@ export default function Settings({ onProfileUpdate }) {
     fetchProfileAndSettings();
   }, []);
 
-  // Compute initials dynamically (e.g. Administrator -> AD)
   const getInitials = (name) => {
     if (!name) return 'AD';
     return name
@@ -157,7 +150,6 @@ export default function Settings({ onProfileUpdate }) {
     }
   };
 
-  // 1. Save Profile
   const handleProfileSave = async (e) => {
     e.preventDefault();
     setFeedback({ type: '', message: '' });
@@ -181,7 +173,6 @@ export default function Settings({ onProfileUpdate }) {
 
       setFeedback({ type: 'success', message: 'Profile details saved successfully.' });
 
-      // Update sessionStorage so header and sidebar reflect the change
       const saved = sessionStorage.getItem('adminUser');
       if (saved) {
         try {
@@ -194,9 +185,7 @@ export default function Settings({ onProfileUpdate }) {
             phone_number: data.user.phone_number
           };
           sessionStorage.setItem('adminUser', JSON.stringify(parsed));
-        } catch {
-          // ignore
-        }
+        } catch {}
       }
 
       if (onProfileUpdate) {
@@ -209,7 +198,6 @@ export default function Settings({ onProfileUpdate }) {
     }
   };
 
-  // 2. Change Password
   const handlePasswordUpdate = async (e) => {
     e.preventDefault();
     setFeedback({ type: '', message: '' });
@@ -257,7 +245,6 @@ export default function Settings({ onProfileUpdate }) {
     }
   };
 
-  // 3. Save Notification Preferences
   const handleNotifSave = async () => {
     setFeedback({ type: '', message: '' });
     setLoading(true);
@@ -291,7 +278,6 @@ export default function Settings({ onProfileUpdate }) {
     }
   };
 
-  // 4. Save System Settings
   const handleSystemSave = async () => {
     setFeedback({ type: '', message: '' });
     setLoading(true);
@@ -329,7 +315,6 @@ export default function Settings({ onProfileUpdate }) {
     }
   };
 
-  // 5. Save AI Assistant Service Configuration
   const handleAiAssistantSave = async (quickToggleVal = null) => {
     setFeedback({ type: '', message: '' });
     setLoading(true);
@@ -378,8 +363,6 @@ export default function Settings({ onProfileUpdate }) {
   return (
     <div className="settings-view">
       <div className="settings-layout">
-        
-        {/* Navigation Sidebar */}
         <div className="settings-nav">
           {[
             { id: 'profile', label: 'Profile & Account', icon: <User size={18} /> },
@@ -402,10 +385,7 @@ export default function Settings({ onProfileUpdate }) {
           ))}
         </div>
 
-        {/* Content Box */}
         <div className="card settings-content-card">
-
-          {/* Feedback Banner */}
           {feedback.message && (
             <div className={`settings-alert ${feedback.type === 'success' ? 'alert-success' : 'alert-error'}`}>
               {feedback.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
@@ -692,7 +672,6 @@ export default function Settings({ onProfileUpdate }) {
                 </div>
               </div>
 
-              {/* Platform & Veterinarian Support Channels */}
               <div className="settings-subbox mt-6">
                 <h4 className="text-[15px] font-semibold text-slate-800 mb-1.5">
                   Platform & Veterinary Support Channels
@@ -772,7 +751,6 @@ export default function Settings({ onProfileUpdate }) {
             </div>
           )}
 
-          {/* 5. AI Assistant Service Control & Guardrails */}
           {subTab === 'ai' && (
             <div className="settings-tab-pane">
               <div className="settings-tab-header">
@@ -780,7 +758,6 @@ export default function Settings({ onProfileUpdate }) {
                 <p>Manage the availability, emergency pause/maintenance mode, strict domain boundaries, and clinical personas for Sehat Assistant.</p>
               </div>
 
-              {/* Service Status Hero / Kill-Switch Card */}
               <div className={`settings-ai-hero-card ${aiEnabled ? 'active' : 'inactive'}`}>
                 <div className="flex-1 pr-5">
                   <div className="flex items-center gap-2.5 mb-2">
@@ -817,7 +794,6 @@ export default function Settings({ onProfileUpdate }) {
                 </div>
               </div>
 
-              {/* Maintenance Notice Messages */}
               <div className="settings-subbox">
                 <h4 className="text-[15px] font-semibold text-slate-800 mb-1.5">
                   Maintenance Mode Custom Notices
@@ -853,7 +829,6 @@ export default function Settings({ onProfileUpdate }) {
                 </div>
               </div>
 
-              {/* Guardrails and Behavior Control */}
               <div className="settings-subbox">
                 <h4 className="text-[15px] font-semibold text-slate-800 mb-1.5">
                   Domain Boundary & Intelligence Guardrails
@@ -862,7 +837,6 @@ export default function Settings({ onProfileUpdate }) {
                   Configure domain perimeter enforcement and persona specialization.
                 </p>
 
-                {/* Guardrail 1: Strict Domain Boundary */}
                 <div className="settings-row-border">
                   <div className="flex-1 pr-5">
                     <span className="font-semibold text-sm text-slate-800 block">
@@ -885,7 +859,6 @@ export default function Settings({ onProfileUpdate }) {
                   </label>
                 </div>
 
-                {/* Guardrail 2: Vet CDSS Persona */}
                 <div className="settings-row-noborder">
                   <div className="flex-1 pr-5">
                     <span className="font-semibold text-sm text-slate-800 block">
@@ -909,7 +882,6 @@ export default function Settings({ onProfileUpdate }) {
                 </div>
               </div>
 
-              {/* Save Footer */}
               <div className="settings-form-footer">
                 <button
                   type="button"

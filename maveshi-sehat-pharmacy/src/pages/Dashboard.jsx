@@ -60,7 +60,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
         setTopSellingMedicines(data.topSellingMedicines || []);
       }
 
-      // Fetch broadcasts from admin
       try {
         const annRes = await fetch(`${API_BASE_URL}/api/pharmacy/announcements`);
         if (annRes.ok) {
@@ -83,9 +82,7 @@ export default function Dashboard({ pharmacy, onLogout }) {
 
   useEffect(() => {
     const list = [];
-    let notifId = 1;
 
-    // Critical Lock Alert
     if (stats.isLocked) {
       list.push({
         id: 'lock_alert',
@@ -95,7 +92,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
       });
     }
 
-    // Admin Announcements
     announcements.forEach(ann => {
       list.push({
         id: `ann_${ann.id}`,
@@ -177,8 +173,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
 
   return (
     <div className="app-container flex min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-slate-50 relative">
-      
-      {/* Mobile Drawer Backdrop */}
       {sidebarOpen && (
         <div 
           className="sidebar-backdrop fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-xs transition-opacity"
@@ -187,7 +181,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
         />
       )}
 
-      {/* Sidebar Navigation */}
       <aside className={`pharmacy-sidebar w-[280px] bg-[#135431] border-r border-[#0e3a22] flex flex-col h-screen fixed lg:sticky top-0 z-50 transition-transform duration-300 ease-in-out ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}>
@@ -472,7 +465,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
         </header>
 
         <div className="page-container p-4 sm:p-6 md:p-8 flex-1 min-w-0 max-w-full overflow-x-hidden">
-          {/* Global Stock Block Warning Banner */}
           {stats.isLocked && (
             <div className="bg-red-50 border-2 border-red-400 text-red-900 rounded-2xl p-4 sm:p-5 mb-6 shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-pulse">
               <div className="flex items-start gap-3">
@@ -510,10 +502,7 @@ export default function Dashboard({ pharmacy, onLogout }) {
               </div>
 
               
-              {/* Primary Financial & Operational KPIs */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
-                
-                {/* Total Revenue & Month */}
                 <div className="card flex justify-between items-start p-5 bg-white border border-slate-200/80 shadow-sm rounded-2xl pharmacy-stat-card">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-slate-500">Total Sales GMV</span>
@@ -527,7 +516,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
                   </div>
                 </div>
 
-                {/* Today's Sales */}
                 <div className="card flex justify-between items-start p-5 bg-white border border-slate-200/80 shadow-sm rounded-2xl pharmacy-stat-card">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-slate-500">Today's Revenue</span>
@@ -541,7 +529,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
                   </div>
                 </div>
 
-                {/* Active Orders */}
                 <div className="card flex justify-between items-start p-5 bg-white border border-slate-200/80 shadow-sm rounded-2xl pharmacy-stat-card">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-slate-500">Active Orders</span>
@@ -555,7 +542,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
                   </div>
                 </div>
 
-                {/* Rx Prescription Compliance */}
                 <div className="card flex justify-between items-start p-5 bg-white border border-slate-200/80 shadow-sm rounded-2xl pharmacy-stat-card">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-slate-500">Rx Prescriptions</span>
@@ -571,7 +557,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
 
               </div>
 
-              {/* Order Fulfillment Pipeline Strip */}
               <div className="pipeline-strip">
                 <div 
                   className="pipeline-card" 
@@ -803,7 +788,6 @@ export default function Dashboard({ pharmacy, onLogout }) {
                 </div>
               </div>
 
-              {/* Top Selling Livestock Medicines Table */}
               <div className="top-selling-table-card">
                 <div className="flex justify-between items-center mb-4">
                   <div>

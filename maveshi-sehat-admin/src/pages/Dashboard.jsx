@@ -105,11 +105,7 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-view">
-      
-      {/* 4 Primary High-Level KPIs */}
       <div className="grid-4">
-        
-        {/* User Ecosystem */}
         <div className="card dashboard-kpi-card">
           <div className="kpi-icon-wrapper blue">
             <Users size={24} />
@@ -123,7 +119,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Telehealth & Care */}
         <div className="card dashboard-kpi-card">
           <div className="kpi-icon-wrapper green">
             <Stethoscope size={24} />
@@ -137,7 +132,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Clinical AI Diagnostics */}
         <div className="card dashboard-kpi-card">
           <div className="kpi-icon-wrapper orange">
             <Brain size={24} />
@@ -151,7 +145,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Marketplace & Platform GMV */}
         <div className="card dashboard-kpi-card">
           <div className="kpi-icon-wrapper red">
             <ShoppingCart size={24} />
@@ -167,7 +160,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Admin Total Net Earnings */}
         <div 
           className="card dashboard-kpi-card cursor-pointer-card"
           onClick={() => navigate('/subscriptions')}
@@ -189,7 +181,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Admin Revenue & Platform Financials Banner */}
       <div className="card" style={{
         padding: '20px 24px',
         marginBottom: '24px',
@@ -268,7 +259,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Secondary Operational Stats Ribbon */}
       <div className="secondary-stats-grid">
         <div 
           className="secondary-stat-card cursor-pointer-card" 
@@ -331,7 +321,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Live Outbreak Surveillance & Disease Incidence */}
       <div className="outbreak-surveillance-banner">
         <div className="outbreak-left">
           <div className="outbreak-pulse-icon">
@@ -362,9 +351,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Detection Trends & Pending Approvals */}
       <div className="grid-2-1">
-        
         <div>
           <div className="card">
             <div className="card-title-container">
@@ -463,9 +450,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Recent Detections & System Status */}
       <div className="grid-2-1">
-        
         <div className="card">
           <div className="card-title-container">
             <div>
@@ -543,7 +528,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Top Demanded Livestock Medicines & Pharmacy Ownership */}
       <div className="card top-demanded-pharmacy-card dashboard-top-demanded-card">
         <div className="card-title-container top-demanded-header">
           <div>

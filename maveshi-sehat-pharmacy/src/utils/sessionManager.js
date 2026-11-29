@@ -1,21 +1,10 @@
-/**
- * Session and Inactivity Manager for Maveshi Sehat Pharmacy Portal
- * Automatically terminates user session after 2 to 3 minutes of inactivity.
- */
-
 export const SESSION_KEY = 'maveshi_sehat_pharmacy_session';
 export const LAST_ACTIVITY_KEY = 'maveshi_pharmacy_last_activity';
 
-// Inactivity threshold: 3 minutes (180,000 ms)
+// 3-minute inactivity logout threshold and 30s warning window
 export const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000;
-
-// Warning dialog appears 30 seconds prior to automatic logout (at 2.5 minutes of inactivity)
 export const WARNING_BEFORE_MS = 30 * 1000;
 
-/**
- * Save authenticated pharmacy user to localStorage with activity timestamps
- * @param {Object} pharmacyData 
- */
 export const savePharmacySession = (pharmacyData) => {
   if (!pharmacyData) return;
   const now = Date.now();
@@ -28,15 +17,10 @@ export const savePharmacySession = (pharmacyData) => {
     localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
     localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
   } catch (e) {
-    console.warn('Failed to save pharmacy session to localStorage:', e);
+    console.warn('Failed to save pharmacy session:', e);
   }
 };
 
-/**
- * Retrieve active pharmacy session from localStorage.
- * If expired (> 3 minutes since last active), clears session and returns { pharmacy: null, expired: true }
- * @returns {{ pharmacy: Object|null, expired: boolean }}
- */
 export const getPharmacySession = () => {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
@@ -53,29 +37,20 @@ export const getPharmacySession = () => {
     const globalLastActive = Number(localStorage.getItem(LAST_ACTIVITY_KEY)) || 0;
     const lastActive = Math.max(savedLastActive, globalLastActive, 0);
 
-    const now = Date.now();
-    const elapsed = now - lastActive;
-
-    // Check inactivity expiry
-    if (elapsed > INACTIVITY_TIMEOUT_MS) {
+    // Inactivity expiry check
+    if (Date.now() - lastActive > INACTIVITY_TIMEOUT_MS) {
       clearPharmacySession();
-      return { pharmacy: null, expired: true, elapsedMs: elapsed };
+      return { pharmacy: null, expired: true };
     }
 
-    // Refresh last active timestamp
     touchPharmacyActivity();
     return { pharmacy, expired: false };
   } catch (e) {
-    console.warn('Error reading pharmacy session:', e);
     clearPharmacySession();
     return { pharmacy: null, expired: false };
   }
 };
 
-/**
- * Update pharmacy profile in stored session (e.g. from Settings)
- * @param {Object} updates 
- */
 export const updatePharmacySessionProfile = (updates) => {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
@@ -86,8 +61,7 @@ export const updatePharmacySessionProfile = (updates) => {
       parsed.lastActive = Date.now();
       localStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
     } else {
-      const updated = { ...parsed, ...updates };
-      savePharmacySession(updated);
+      savePharmacySession({ ...parsed, ...updates });
     }
     touchPharmacyActivity();
   } catch (e) {
@@ -95,15 +69,10 @@ export const updatePharmacySessionProfile = (updates) => {
   }
 };
 
-/**
- * Update the last active timestamp in localStorage
- */
 export const touchPharmacyActivity = () => {
   try {
     const now = Date.now();
     localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
-    
-    // Also update session JSON if present
     const raw = localStorage.getItem(SESSION_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -112,15 +81,9 @@ export const touchPharmacyActivity = () => {
         localStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
       }
     }
-  } catch (e) {
-    // silent
-  }
+  } catch (e) {}
 };
 
-/**
- * Get current last active timestamp
- * @returns {number}
- */
 export const getLastPharmacyActivity = () => {
   try {
     const val = localStorage.getItem(LAST_ACTIVITY_KEY);
@@ -134,9 +97,6 @@ export const getLastPharmacyActivity = () => {
   return Date.now();
 };
 
-/**
- * Clear pharmacy session from localStorage
- */
 export const clearPharmacySession = () => {
   try {
     localStorage.removeItem(SESSION_KEY);

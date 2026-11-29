@@ -25,7 +25,7 @@ export default function App() {
 
   const lastThrottleRef = useRef(Date.now());
 
-  // 1. Check existing session on application initial load
+  // Restore active session on mount
   useEffect(() => {
     const sessionResult = getPharmacySession();
     if (sessionResult.expired) {
@@ -37,7 +37,6 @@ export default function App() {
     }
   }, []);
 
-  // 2. Perform Logout
   const handleLogout = useCallback((msg = '') => {
     clearPharmacySession();
     setPharmacy(null);
@@ -48,7 +47,7 @@ export default function App() {
     setCurrentView('login');
   }, []);
 
-  // 3. User activity handler with throttle (2 seconds)
+  // Throttle user interaction to avoid frequent writes
   const registerUserActivity = useCallback(() => {
     const now = Date.now();
     if (now - lastThrottleRef.current > 2000) {
@@ -58,37 +57,31 @@ export default function App() {
     }
   }, []);
 
-  // 4. "Stay Logged In" manual refresh action
   const handleKeepAlive = useCallback(() => {
     lastThrottleRef.current = Date.now();
     touchPharmacyActivity();
     setShowInactivityWarning(false);
   }, []);
 
-  // 5. Inactivity heartbeat & multi-tab synchronization while user is logged in
+  // Monitor inactivity, tab visibility, and multi-tab synchronization
   useEffect(() => {
     if (!pharmacy || currentView !== 'dashboard') {
       setShowInactivityWarning(false);
       return;
     }
 
-    // Bind interaction event listeners to detect user activity
     const activityEvents = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click'];
     activityEvents.forEach((evt) => {
       window.addEventListener(evt, registerUserActivity, { passive: true });
     });
 
-    // Check inactivity status every 1 second
     const intervalId = setInterval(() => {
       const lastActive = getLastPharmacyActivity();
-      const now = Date.now();
-      const elapsed = now - lastActive;
+      const elapsed = Date.now() - lastActive;
 
       if (elapsed >= INACTIVITY_TIMEOUT_MS) {
-        // Inactivity threshold reached (3 minutes) -> Auto Logout
         handleLogout('You have been logged out due to 3 minutes of inactivity.');
       } else if (elapsed >= INACTIVITY_TIMEOUT_MS - WARNING_BEFORE_MS) {
-        // Warning threshold reached (2.5 minutes) -> Show warning dialog
         const secLeft = Math.max(1, Math.ceil((INACTIVITY_TIMEOUT_MS - elapsed) / 1000));
         setRemainingSeconds(secLeft);
         setShowInactivityWarning(true);
@@ -97,13 +90,10 @@ export default function App() {
       }
     }, 1000);
 
-    // Sync across browser tabs and handle background tab resumes
     const handleStorageChange = (e) => {
       if (e.key === SESSION_KEY && !e.newValue) {
-        // Session cleared in another tab
         handleLogout('You have logged out in another tab.');
       } else if (e.key === LAST_ACTIVITY_KEY) {
-        // Active in another tab, clear warning in this tab
         setShowInactivityWarning(false);
       }
     };
@@ -133,7 +123,6 @@ export default function App() {
     };
   }, [pharmacy, currentView, registerUserActivity, handleLogout]);
 
-  // 6. Login Success Handler
   const handleLoginSuccess = (pharmacyData) => {
     savePharmacySession(pharmacyData);
     setPharmacy(pharmacyData);

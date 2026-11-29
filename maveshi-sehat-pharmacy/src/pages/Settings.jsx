@@ -18,7 +18,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [loading, setLoading] = useState(false);
 
-  // Profile Form States
   const [name, setName] = useState(pharmacy?.name || '');
   const [ownerName, setOwnerName] = useState('');
   const [email, setEmail] = useState(pharmacy?.email || '');
@@ -31,7 +30,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
   const [address, setAddress] = useState('');
   const [description, setDescription] = useState('');
 
-  // Payment Credentials & Commission States
   const [walletType, setWalletType] = useState('JazzCash');
   const [accountTitle, setAccountTitle] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -45,13 +43,11 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
   const [settlementSubmitting, setSettlementSubmitting] = useState(false);
   const settlementFileRef = useRef(null);
   
-  // Avatar / Logo State
   const [avatarUrl, setAvatarUrl] = useState(() => {
     return localStorage.getItem(`pharmacyLogo_${pharmacy?.id}`) || '';
   });
   const fileInputRef = useRef(null);
 
-  // Security Form States
   const [currentPwd, setCurrentPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [confirmPwd, setConfirmPwd] = useState('');
@@ -59,14 +55,12 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
   const [showNewPwd, setShowNewPwd] = useState(false);
   const [showConfirmPwd, setShowConfirmPwd] = useState(false);
 
-  // Notification Preferences States
   const [notifNewOrder, setNotifNewOrder] = useState(true);
   const [notifLowStock, setNotifLowStock] = useState(true);
   const [notifOutOfStock, setNotifOutOfStock] = useState(true);
   const [notifOrderStatus, setNotifOrderStatus] = useState(true);
   const [notifEmail, setNotifEmail] = useState(false);
 
-  // Store Configuration States
   const [storeOpen, setStoreOpen] = useState(true);
   const [enforcePrescription, setEnforcePrescription] = useState(true);
   const [stockThreshold, setStockThreshold] = useState(15);
@@ -159,7 +153,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
     }
   };
 
-  // 1. Save Profile
   const handleProfileSave = async (e) => {
     e.preventDefault();
     setFeedback({ type: '', message: '' });
@@ -189,9 +182,7 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
         throw new Error(data.error || 'Failed to update profile.');
       }
 
-      // Update session storage so header updates if name changed
       updatePharmacySessionProfile({ name, phone });
-
       setFeedback({ type: 'success', message: 'Pharmacy profile saved successfully.' });
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Error updating profile.' });
@@ -200,7 +191,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
     }
   };
 
-  // 2. Change Password
   const handlePasswordUpdate = async (e) => {
     e.preventDefault();
     setFeedback({ type: '', message: '' });
@@ -249,7 +239,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
     }
   };
 
-  // 3. Save Notification Preferences
   const handleNotifSave = () => {
     setFeedback({ type: '', message: '' });
     setLoading(true);
@@ -274,7 +263,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
     }
   };
 
-  // 4. Save Store Settings
   const handleStoreSettingsSave = () => {
     setFeedback({ type: '', message: '' });
     setLoading(true);
@@ -406,8 +394,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
   return (
     <div className="settings-view">
       <div className="settings-layout">
-        
-        {/* Navigation Sidebar matching Admin */}
         <div className="settings-nav">
           {[
             { id: 'profile', label: 'Profile & Account', icon: <User size={18} /> },
@@ -430,10 +416,7 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
           ))}
         </div>
 
-        {/* Content Box */}
         <div className="card settings-content-card">
-
-          {/* Feedback Banner */}
           {feedback.message && (
             <div className={`settings-alert ${feedback.type === 'success' ? 'alert-success' : 'alert-error'}`}>
               {feedback.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
@@ -441,7 +424,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
             </div>
           )}
 
-          {/* ─── Profile & Account Tab ─── */}
           {subTab === 'profile' && (
             <form onSubmit={handleProfileSave}>
               <h3 className="settings-heading">Pharmacy Profile</h3>
@@ -621,7 +603,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
             </form>
           )}
 
-          {/* ─── Security Tab ─── */}
           {subTab === 'security' && (
             <form onSubmit={handlePasswordUpdate}>
               <h3 className="settings-heading">Security Settings</h3>
@@ -729,7 +710,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
             </form>
           )}
 
-          {/* ─── Notifications Tab ─── */}
           {subTab === 'notifications' && (
             <div>
               <h3 className="settings-heading">Notification Preferences</h3>
@@ -806,13 +786,11 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
             </div>
           )}
 
-          {/* ─── Store Settings Tab ─── */}
           {subTab === 'store' && (
             <div>
               <h3 className="settings-heading">Pharmacy & Store Settings</h3>
               <p className="settings-subheading">Store Operations and Order Fulfillment Rules</p>
 
-              {/* Operational Status Toggle */}
               <div className="settings-notif-list">
                 <div className="settings-notif-item">
                   <div>
@@ -855,7 +833,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                 </div>
               </div>
 
-              {/* Stock Threshold Slider */}
               <div className="settings-section-block">
                 <h4 className="settings-section-title">Inventory Thresholds</h4>
                 <div className="settings-slider-wrap">
@@ -878,7 +855,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                 </div>
               </div>
 
-              {/* Order Rules */}
               <div className="settings-form-grid">
                 <div className="form-group">
                   <label className="settings-label">Minimum Order Amount (PKR)</label>
@@ -918,7 +894,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
             </div>
           )}
 
-          {/* ─── Payment & Platform Commission Tab ─── */}
           {subTab === 'commissions' && (
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
@@ -936,7 +911,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                 </button>
               </div>
 
-              {/* Commission Debt & Store Status Alert */}
               {commissionData && (
                 <div style={{
                   backgroundColor: commissionData.isLocked ? '#FEF2F2' : '#F0FDF4',
@@ -984,7 +958,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                     </button>
                   </div>
 
-                  {/* Progress bar towards Rs. 2000 */}
                   <div style={{ marginTop: 14 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: '#64748B', marginBottom: 4 }}>
                       <span>Due: Rs. {commissionData.commissionDue.toFixed(2)}</span>
@@ -1003,7 +976,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                 </div>
               )}
 
-              {/* Form 1: Online Customer Payment Credentials */}
               <form onSubmit={handleSavePaymentCredentials} style={{ marginBottom: 32 }}>
                 <div style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: 12, marginBottom: 16 }}>
                   <h4 style={{ fontSize: 16, fontWeight: 700, color: '#1E293B', margin: '0 0 4px 0' }}>
@@ -1067,7 +1039,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                 </div>
               </form>
 
-              {/* Commission Financials Summary Grid */}
               {commissionData && (
                 <div>
                   <h4 style={{ fontSize: 16, fontWeight: 700, color: '#1E293B', margin: '0 0 12px 0' }}>
@@ -1104,7 +1075,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                     </div>
                   </div>
 
-                  {/* Past Settlements History */}
                   <h5 style={{ fontSize: 14, fontWeight: 700, color: '#334155', margin: '0 0 10px 0' }}>
                     Past Commission Settlements Submitted to Admin
                   </h5>
@@ -1148,7 +1118,6 @@ export default function Settings({ pharmacy, initialSubTab = 'profile' }) {
                 </div>
               )}
 
-              {/* Settlement Modal */}
               {isSettlementModalOpen && (
                 <div style={{
                   position: 'fixed',
